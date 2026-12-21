@@ -16,6 +16,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { CustomerSessionContext } from "@/hooks/use-customer-session";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+// Read once when the page loads, before the sign-in client consumes the address: an invitation
+// or password e-mail link signs the visitor in without a password of their own, wherever it lands.
+let pendingEmailLink =
+  typeof window !== "undefined" &&
+  /(^|[#&])(type=(invite|recovery)|error_code=otp_expired)(&|$)/.test(window.location.hash);
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -135,10 +141,20 @@ function RootComponent() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       setIsSignedIn(Boolean(session?.user));
+      if (event === "PASSWORD_RECOVERY" || (pendingEmailLink && session?.user)) {
+        pendingEmailLink = false;
+        void router.navigate({ to: "/reset-password", replace: true });
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });
+
+    // An expired link signs nobody in, so no event follows: explain it on the password page.
+    if (pendingEmailLink && window.location.hash.includes("error_code=otp_expired")) {
+      pendingEmailLink = false;
+      void router.navigate({ to: "/reset-password", replace: true });
+    }
 
     return () => subscription.unsubscribe();
   }, [queryClient, router]);

@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { categories, formatPrice, restaurants } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
+import { useCustomerSession } from "@/hooks/use-customer-session";
 
 const categoryIcons: Record<string, LucideIcon> = {
   sparkles: Sparkles,
@@ -33,6 +34,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 };
 
 export function CustomerHome() {
+  const isSignedIn = useCustomerSession();
   const [city, setCity] = useState("Zagreb");
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Sve");
@@ -54,15 +56,15 @@ export function CustomerHome() {
   }, [activeCategory, search]);
 
   return (
-    <div className="min-h-screen pb-24 md:pb-0">
+    <div className={cn("min-h-screen md:pb-0", isSignedIn && "pb-24")}>
       <CustomerHeader city={city} onCityChange={setCity} />
       <main className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-        <section className="relative overflow-hidden py-8 sm:py-12">
+        <section className="relative overflow-hidden py-8 sm:py-14">
           <div className="max-w-2xl">
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
               Lokalno. Svježe. Bez čekanja.
             </p>
-            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-6xl">
               Dobro ti je.
               <br />
               <span className="text-primary">Pokupi.</span>
@@ -71,7 +73,7 @@ export function CustomerHome() {
               Naruči unaprijed iz omiljenog restorana i preuzmi kad tebi odgovara.
             </p>
           </div>
-          <div className="mt-7 flex max-w-2xl items-center gap-3 rounded-2xl border border-border bg-card p-2 shadow-soft">
+          <div className="mt-7 flex max-w-2xl items-center gap-3 rounded-xl border border-border bg-card p-2">
             <Search aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
             <Input
               value={search}
@@ -115,9 +117,9 @@ export function CustomerHome() {
                 >
                   <span
                     className={cn(
-                      "flex h-14 w-14 items-center justify-center rounded-full border transition-all",
+                      "flex h-14 w-14 items-center justify-center rounded-2xl border transition-colors",
                       isActive
-                        ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-foreground group-hover:border-primary/50",
                     )}
                   >
@@ -160,7 +162,7 @@ export function CustomerHome() {
                   key={restaurant.id}
                   to="/restoran/$restaurantId"
                   params={{ restaurantId: restaurant.id }}
-                  className="group overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                     <img

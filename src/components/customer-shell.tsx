@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useCustomerSession } from "@/hooks/use-customer-session";
 
 export function CustomerHeader({
   city,
@@ -19,8 +20,9 @@ export function CustomerHeader({
   city?: string;
   onCityChange?: (city: string) => void;
 }) {
+  const isSignedIn = useCustomerSession();
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border bg-card">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <BrandLogo />
         <div className="flex items-center gap-2 sm:gap-4">
@@ -43,19 +45,14 @@ export function CustomerHeader({
             <Link to="/" className="transition-colors hover:text-foreground">
               Početna
             </Link>
-            <Link to="/narudzbe" className="transition-colors hover:text-foreground">
-              Narudžbe
-            </Link>
-            <Link
-              to="/restoran"
-              search={{ tab: "narudzbe" }}
-              className="transition-colors hover:text-foreground"
-            >
-              Za restorane
-            </Link>
+            {isSignedIn ? (
+              <Link to="/narudzbe" className="transition-colors hover:text-foreground">
+                Narudžbe
+              </Link>
+            ) : null}
           </nav>
-          <Button asChild variant="outline" className="rounded-full border-border bg-card px-4">
-            <Link to="/prijava">Prijava</Link>
+          <Button asChild className="rounded-xl px-4">
+            {isSignedIn ? <Link to="/profil">Profil</Link> : <Link to="/auth">Prijava</Link>}
           </Button>
         </div>
       </div>
@@ -64,11 +61,14 @@ export function CustomerHeader({
 }
 
 export function CustomerBottomNav({ active }: { active: "home" | "orders" | "profile" }) {
+  const isSignedIn = useCustomerSession();
   const items = [
     { id: "home", label: "Početna", to: "/", icon: Home },
     { id: "orders", label: "Narudžbe", to: "/narudzbe", icon: ReceiptText },
     { id: "profile", label: "Profil", to: "/profil", icon: UserRound },
   ] as const;
+
+  if (!isSignedIn) return null;
 
   return (
     <nav

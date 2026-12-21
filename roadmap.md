@@ -9,3 +9,7 @@
 - [x] Provjera pravila provizije testovima i probni tijek u pregledniku
 - [ ] Stvaranje glavnog administratorskog korisnika kroz Cloud — čeka unos lozinke od vlasnika
 - [ ] Stvarno plaćanje, stvarne isplate i fiskalizacija — namjerno odgođeno za kasniju integraciju
+
+- [x] Tamnozeleni svježi branding i novi moderni fontovi
+- [x] Ukloniti izbor uloga iz kupčeve navigacije i sakriti donju navigaciju neprijavljenima
+- [x] Provjeriti početnu na mobitelu i računalu te testove prikaza prema prijavi

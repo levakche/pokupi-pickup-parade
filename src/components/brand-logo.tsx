@@ -30,7 +30,7 @@ export function BrandLogo({ className }: { className?: string }) {
       className={cn("inline-flex items-center gap-2.5 text-primary", className)}
     >
       <BrandMark />
-      <span className="font-display text-[1.75rem] font-bold tracking-tight text-foreground">
+      <span className="font-display text-[1.75rem] font-extrabold tracking-[-0.055em] text-foreground">
         Pokupi
       </span>
     </Link>

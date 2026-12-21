@@ -64,9 +64,9 @@ export function CustomerProfile() {
             variant="outline"
             className="h-14 w-full justify-between rounded-2xl bg-card px-5"
           >
-            <Link to="/prijava">
+            <Link to="/auth">
               <span className="flex items-center gap-3">
-                <LogIn className="h-5 w-5 text-primary" /> Promijeni probnu ulogu
+                <LogIn className="h-5 w-5 text-primary" /> Prijava
               </span>
               <ChevronRight className="h-5 w-5" />
             </Link>

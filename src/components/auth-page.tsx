@@ -95,10 +95,10 @@ export function AuthPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
         <section className="mx-auto w-full max-w-md">
           <Link
-            to="/prijava"
+            to="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" /> Povratak na odabir uloge
+            <ArrowLeft className="h-4 w-4" /> Povratak na početnu
           </Link>
           <div className="mt-6 rounded-3xl border border-border/70 bg-card p-6 shadow-soft sm:p-8">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">

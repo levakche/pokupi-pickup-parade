@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as NarudzbeRouteImport } from './routes/narudzbe'
+import { Route as PrijavaRouteImport } from './routes/prijava'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as RestoranIndexRouteImport } from './routes/restoran.index'
+import { Route as RestoranRestaurantIdRouteImport } from './routes/restoran.$restaurantId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NarudzbeRoute = NarudzbeRouteImport.update({
+  id: '/narudzbe',
+  path: '/narudzbe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrijavaRoute = PrijavaRouteImport.update({
+  id: '/prijava',
+  path: '/prijava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestoranIndexRoute = RestoranIndexRouteImport.update({
+  id: '/restoran/',
+  path: '/restoran/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestoranRestaurantIdRoute = RestoranRestaurantIdRouteImport.update({
+  id: '/restoran/$restaurantId',
+  path: '/restoran/$restaurantId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/narudzbe': typeof NarudzbeRoute
+  '/prijava': typeof PrijavaRoute
+  '/profil': typeof ProfilRoute
+  '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
+  '/restoran/': typeof RestoranIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/narudzbe': typeof NarudzbeRoute
+  '/prijava': typeof PrijavaRoute
+  '/profil': typeof ProfilRoute
+  '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
+  '/restoran': typeof RestoranIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/narudzbe': typeof NarudzbeRoute
+  '/prijava': typeof PrijavaRoute
+  '/profil': typeof ProfilRoute
+  '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
+  '/restoran/': typeof RestoranIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/narudzbe'
+    | '/prijava'
+    | '/profil'
+    | '/restoran/$restaurantId'
+    | '/restoran/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/narudzbe'
+    | '/prijava'
+    | '/profil'
+    | '/restoran/$restaurantId'
+    | '/restoran'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/narudzbe'
+    | '/prijava'
+    | '/profil'
+    | '/restoran/$restaurantId'
+    | '/restoran/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  NarudzbeRoute: typeof NarudzbeRoute
+  PrijavaRoute: typeof PrijavaRoute
+  ProfilRoute: typeof ProfilRoute
+  RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
+  RestoranIndexRoute: typeof RestoranIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/narudzbe': {
+      id: '/narudzbe'
+      path: '/narudzbe'
+      fullPath: '/narudzbe'
+      preLoaderRoute: typeof NarudzbeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prijava': {
+      id: '/prijava'
+      path: '/prijava'
+      fullPath: '/prijava'
+      preLoaderRoute: typeof PrijavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restoran/': {
+      id: '/restoran/'
+      path: '/restoran'
+      fullPath: '/restoran/'
+      preLoaderRoute: typeof RestoranIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restoran/$restaurantId': {
+      id: '/restoran/$restaurantId'
+      path: '/restoran/$restaurantId'
+      fullPath: '/restoran/$restaurantId'
+      preLoaderRoute: typeof RestoranRestaurantIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  NarudzbeRoute: NarudzbeRoute,
+  PrijavaRoute: PrijavaRoute,
+  ProfilRoute: ProfilRoute,
+  RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,
+  RestoranIndexRoute: RestoranIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

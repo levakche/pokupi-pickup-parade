@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Download, Eye, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { calculateCommission } from "@/lib/commission";
 import { downloadBlob } from "@/lib/download";
 import { formatPrice, getRestaurant } from "@/lib/demo-data";
+import { supabase } from "@/integrations/supabase/client";
 
 const rows = [
   { id: "pizzeria-mondo", orders: 180, gross: 1860 },
@@ -18,7 +20,10 @@ const rows = [
 ];
 
 export function AdminPortal() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [paid, setPaid] = useState<string[]>(["pekara-mlinar"]);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const totalOrders = rows.reduce((sum, row) => sum + row.orders, 0);
   const totalGross = rows.reduce((sum, row) => sum + row.gross, 0);
   const totalCommission = rows.reduce(
@@ -29,6 +34,21 @@ export function AdminPortal() {
   function markPaid(id: string) {
     setPaid((current) => (current.includes(id) ? current : [...current, id]));
     toast.success("Isplata je označena kao izvršena");
+  }
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      toast.error("Odjava nije uspjela. Pokušajte ponovno.");
+      setIsSigningOut(false);
+      return;
+    }
+
+    await navigate({ to: "/auth", replace: true });
   }
 
   function downloadOverview() {
@@ -53,12 +73,15 @@ export function AdminPortal() {
             <span className="hidden items-center gap-2 text-sm font-semibold text-muted-foreground sm:flex">
               <ShieldCheck className="h-4 w-4 text-primary" /> Administratorski pristup
             </span>
-            <Link
-              to="/"
-              className="text-sm font-semibold text-muted-foreground hover:text-foreground"
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isSigningOut}
+              onClick={() => void handleSignOut()}
+              className="rounded-xl px-3 text-sm font-semibold text-muted-foreground"
             >
-              Izlaz
-            </Link>
+              {isSigningOut ? "Odjavljivanje…" : "Odjava"}
+            </Button>
           </div>
         </div>
       </header>

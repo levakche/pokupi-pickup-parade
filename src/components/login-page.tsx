@@ -22,9 +22,9 @@ const roles = [
   {
     title: "Admin",
     description: "Pregledaj sve restorane, provizije i status isplata.",
-    to: "/admin",
+    to: "/auth",
     icon: ShieldCheck,
-    action: "Otvori administratorski pregled",
+    action: "Prijavi se kao administrator",
   },
 ] as const;
 
@@ -37,13 +37,14 @@ export function LoginPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Probna prijava
+            Probni prostori i administratorska prijava
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
             Dobro došli u Pokupi.
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Odaberi ulogu za pregled prve verzije. Nije potrebna stvarna registracija.
+            Kupac i restoran dostupni su kao probni prikazi. Administratorski prostor otvara se
+            stvarnom prijavom.
           </p>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -67,9 +68,9 @@ export function LoginPage() {
                       {role.action} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
-                ) : role.to === "/admin" ? (
+                ) : role.to === "/auth" ? (
                   <Button asChild className="mt-6 h-11 justify-between rounded-2xl">
-                    <Link to="/admin">
+                    <Link to="/auth">
                       {role.action} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>

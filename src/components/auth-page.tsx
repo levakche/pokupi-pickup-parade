@@ -15,6 +15,32 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isSendingReset, setIsSendingReset] = useState(false);
+
+  async function handlePasswordReset() {
+    setNotice(null);
+    const address = email.trim();
+    if (!address) {
+      setError("Upišite e-adresu pa ponovno odaberite „Zaboravljena lozinka”.");
+      return;
+    }
+
+    setError(null);
+    setIsSendingReset(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(address, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setIsSendingReset(false);
+
+    if (resetError) {
+      setError("Poruku trenutno nije moguće poslati. Pričekajte minutu pa pokušajte ponovno.");
+      return;
+    }
+    setNotice(
+      "Ako račun za tu e-adresu postoji, poslali smo poveznicu za postavljanje nove lozinke.",
+    );
+  }
 
   useEffect(() => {
     let isActive = true;
@@ -48,6 +74,7 @@ export function AuthPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setNotice(null);
     setIsSubmitting(true);
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -154,6 +181,22 @@ export function AuthPage() {
                   <LockKeyhole className="h-4 w-4" />
                   {isSubmitting ? "Prijavljivanje…" : "Prijavi se"}
                 </Button>
+                {notice ? (
+                  <p
+                    className="rounded-2xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground"
+                    role="status"
+                  >
+                    {notice}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={handlePasswordReset}
+                  disabled={isSendingReset}
+                  className="block w-full text-center text-sm font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-60"
+                >
+                  {isSendingReset ? "Šaljem poveznicu…" : "Zaboravljena lozinka?"}
+                </button>
               </form>
             )}
           </div>

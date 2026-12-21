@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
 import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as RestoranIndexRouteImport } from './routes/restoran.index'
 import { Route as RestoranRestaurantIdRouteImport } from './routes/restoran.$restaurantId'
@@ -49,6 +50,11 @@ const ProfilRoute = ProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/reset-password'
     | '/restoran/$restaurantId'
     | '/restoran/'
     | '/admin'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/reset-password'
     | '/restoran/$restaurantId'
     | '/restoran'
     | '/admin'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/reset-password'
     | '/_authenticated/_admin'
     | '/restoran/$restaurantId'
     | '/restoran/'
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   NarudzbeRoute: typeof NarudzbeRoute
   PrijavaRoute: typeof PrijavaRoute
   ProfilRoute: typeof ProfilRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
   RestoranIndexRoute: typeof RestoranIndexRoute
 }
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin': {
@@ -255,6 +275,7 @@ const rootRouteChildren: RootRouteChildren = {
   NarudzbeRoute: NarudzbeRoute,
   PrijavaRoute: PrijavaRoute,
   ProfilRoute: ProfilRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,
   RestoranIndexRoute: RestoranIndexRoute,
 }

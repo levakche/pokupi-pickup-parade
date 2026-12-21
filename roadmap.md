@@ -16,4 +16,6 @@
 
 - [x] Autorski urednički izgled početne prema priloženom opisu, uz očuvanje naručivanja
 - [x] Provjera nove početne, pretrage i navigacije na mobitelu i računalu
-- [ ] Potvrda opsega: samo izgled ili prelazak na otkrivanje i rezervacije — čeka odgovor vlasnika
+- [x] Potvrđen opseg: novi izgled uz postojeće naručivanje i preuzimanje hrane
+
+- [x] Potvrđen odabir naslovne fotografije umjesto videa

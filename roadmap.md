@@ -13,3 +13,7 @@
 - [x] Tamnozeleni svježi branding i novi moderni fontovi
 - [x] Ukloniti izbor uloga iz kupčeve navigacije i sakriti donju navigaciju neprijavljenima
 - [x] Provjeriti početnu na mobitelu i računalu te testove prikaza prema prijavi
+
+- [x] Autorski urednički izgled početne prema priloženom opisu, uz očuvanje naručivanja
+- [x] Provjera nove početne, pretrage i navigacije na mobitelu i računalu
+- [ ] Potvrda opsega: samo izgled ili prelazak na otkrivanje i rezervacije — čeka odgovor vlasnika

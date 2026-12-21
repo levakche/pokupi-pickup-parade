@@ -151,3 +151,19 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+/* The discovery homepage uses a warm editorial surface without changing portals. */
+.pokupi-editorial {
+  --background: oklch(0.979 0.009 85);
+  --border: oklch(0.88 0.013 85);
+  background: var(--background);
+}
+.dark .pokupi-editorial {
+  --background: oklch(0.22 0.018 155);
+  --border: oklch(1 0 0 / 12%);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

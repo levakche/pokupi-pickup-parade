@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, ReceiptText, UserRound } from "lucide-react";
+import { Home, Menu, ReceiptText, UserRound } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
 
 export function CustomerHeader({
   city,
   onCityChange,
+  editorial = false,
 }: {
+  editorial?: boolean;
   city?: string;
   onCityChange?: (city: string) => void;
 }) {
@@ -42,18 +52,71 @@ export function CustomerHeader({
             </Select>
           ) : null}
           <nav className="hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
-            <Link to="/" className="transition-colors hover:text-foreground">
-              Početna
-            </Link>
+            {editorial ? (
+              <>
+                <Link to="/" hash="istrazi" className="hover:text-primary">
+                  Istraži
+                </Link>
+                <Link to="/" hash="restorani" className="hover:text-primary">
+                  Restorani
+                </Link>
+                <Link to="/" hash="kategorije" className="hover:text-primary">
+                  Kategorije
+                </Link>
+                <Link to="/" hash="kolekcije" className="hover:text-primary">
+                  Kolekcije
+                </Link>
+              </>
+            ) : (
+              <Link to="/" className="transition-colors hover:text-foreground">
+                Početna
+              </Link>
+            )}
             {isSignedIn ? (
               <Link to="/narudzbe" className="transition-colors hover:text-foreground">
                 Narudžbe
               </Link>
             ) : null}
           </nav>
-          <Button asChild className="rounded-xl px-4">
+          <Button asChild className={cn("px-4", editorial ? "rounded-sm" : "rounded-xl")}>
             {isSignedIn ? <Link to="/profil">Profil</Link> : <Link to="/auth">Prijava</Link>}
           </Button>
+          {editorial && (
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Otvori izbornik"
+                  className="md:hidden"
+                >
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <SheetTitle>Pokupi</SheetTitle>
+                <SheetDescription>Istraži lokalnu ponudu.</SheetDescription>
+                <nav aria-label="Mobilni izbornik" className="mt-8 flex flex-col gap-2">
+                  {[
+                    { hash: "istrazi", label: "Istraži" },
+                    { hash: "restorani", label: "Restorani" },
+                    { hash: "kategorije", label: "Kategorije" },
+                    { hash: "kolekcije", label: "Kolekcije" },
+                  ].map((item) => (
+                    <SheetClose asChild key={item.hash}>
+                      <Link
+                        to="/"
+                        hash={item.hash}
+                        className="border-b border-border py-4 text-lg font-semibold"
+                      >
+                        {item.label}
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </div>
     </header>

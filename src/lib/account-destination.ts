@@ -15,3 +15,20 @@ export async function accountDestination(userId: string) {
   }
   throw new Error("Ovaj račun nema dodijeljenu ulogu. Pokušajte ponovno kasnije.");
 }
+
+export type AccountHome = "/admin" | "/restoran" | "/";
+const sharedPaths = ["/auth", "/prijava", "/registracija", "/forgot-password", "/reset-password", "/uvjeti-koristenja", "/pravila-privatnosti", "/pravila-kolacica", "/impressum", "/partnership"];
+
+// Which space a path belongs to: the admin space, the restaurant space, the customer app, or pages every account may open.
+export function spaceForPath(pathname: string): AccountHome | "shared" {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === "/admin" || path.startsWith("/admin/")) return "/admin";
+  if (path === "/restoran") return "/restoran";
+  return sharedPaths.includes(path) ? "shared" : "/";
+}
+
+// Each account stays in its own space: where to send a signed-in account that opened another role's page, or null to stay.
+export function redirectFor(pathname: string, home: AccountHome): AccountHome | null {
+  const space = spaceForPath(pathname);
+  return space === "shared" || space === home ? null : home;
+}

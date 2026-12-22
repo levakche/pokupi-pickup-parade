@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, Eye, FileSpreadsheet, Plus, Snowflake, Wallet } from "lucide-react";
+import { Download, FileSpreadsheet, Plus, Snowflake, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -14,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { createRestaurant, savePayout, setPayoutPaid, setRestaurantFrozen } from "@/lib/admin-restaurants.functions";
 import { DISCOUNT_THRESHOLD } from "@/lib/commission";
-import { formatPrice, getRestaurant } from "@/lib/demo-data";
+import { formatPrice } from "@/lib/demo-data";
 import { downloadBlob } from "@/lib/download";
 import { exportPeriods, payoutFileName, payoutSheetRows } from "@/lib/payout-export";
 import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodEnd, periodLabel } from "@/lib/payouts";
@@ -195,9 +194,6 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
                         {restaurant.is_frozen
                           ? <Button variant="outline" size="sm" className="rounded-xl" disabled={freezeMutation.isPending} onClick={() => freezeMutation.mutate({ id: restaurant.id, frozen: false })}>Odmrzni</Button>
                           : <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setFreezing(restaurant)}><Snowflake className="h-4 w-4" /> Zamrzni</Button>}
-                        {getRestaurant(restaurant.id) && !restaurant.is_frozen && (
-                          <Button asChild variant="ghost" size="icon" aria-label={`Otvori jelovnik: ${restaurant.name}`} className="rounded-xl"><Link to="/restoran/$restaurantId" params={{ restaurantId: restaurant.id }}><Eye className="h-4 w-4" /></Link></Button>
-                        )}
                       </div>
                     </td>
                   </tr>

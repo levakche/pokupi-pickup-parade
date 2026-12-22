@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CustomerSessionContext } from "@/hooks/use-customer-session";
 import { CustomerPreferencesProvider } from "@/components/customer-preferences";
 import { CartProvider } from "@/hooks/use-cart";
+import { accountDestination, redirectFor } from "@/lib/account-destination";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 // Read once when the page loads, before the sign-in client consumes the address: an invitation
@@ -133,16 +135,30 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Keeps every signed-in account inside its own space: an admin, a restaurant and a customer cannot open each other's pages.
+function RoleSpace({ userId }: { userId: string | null }) {
+  const router = useRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const home = useQuery({ queryKey: ["account-home", userId], enabled: userId !== null, staleTime: 5 * 60_000, queryFn: () => accountDestination(userId ?? "") });
+  const target = userId && home.data ? redirectFor(pathname, home.data) : null;
+  useEffect(() => {
+    if (target === "/restoran") void router.navigate({ to: "/restoran", search: { tab: "narudzbe" }, replace: true });
+    else if (target) void router.navigate({ to: target, replace: true });
+  }, [router, target]);
+  return target ? null : <Outlet />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const isSignedIn = userId !== null;
 
   useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      setIsSignedIn(Boolean(session?.user));
+      setUserId(session?.user.id ?? null);
       if (event === "PASSWORD_RECOVERY" || (pendingEmailLink && session?.user)) {
         pendingEmailLink = false;
         void router.navigate({ to: "/reset-password", replace: true });
@@ -177,7 +193,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <CustomerSessionContext.Provider value={isSignedIn}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <CustomerPreferencesProvider><CartProvider><Outlet /></CartProvider></CustomerPreferencesProvider>
+        <CustomerPreferencesProvider><CartProvider><RoleSpace userId={userId} /></CartProvider></CustomerPreferencesProvider>
       </CustomerSessionContext.Provider>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

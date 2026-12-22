@@ -23,6 +23,7 @@ const english: Record<string, string> = {
   "Nazad": "Back",
   "Najtraženije": "Most in demand",
   "Otkrij restorane dostupne u svom gradu.": "Discover restaurants available in your city.",
+  "Ovaj račun ne može naručivati.": "This account cannot place orders.",
   "Restoran trenutačno ne prima narudžbe.": "This restaurant is not taking orders right now.",
   "Pogledaj ostalu ponudu u svojoj blizini.": "See what else is available near you.",
   "Na Pokupiju": "On Pokupi",

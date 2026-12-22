@@ -15,6 +15,8 @@ export const createCartTestPayment = createServerFn({ method: 'POST' })
       requireDemoToken(import.meta.env['VITE_PAYMENTS_CLIENT_TOKEN']);
       const details = cartDetails(parseCart(data.cart));
       if (!details) throw new Error('Cart is empty.');
+      const staff = await context.supabase.from("user_roles").select("role").in("role", ["admin", "restaurant"]).limit(1);
+      if (staff.error || staff.data.length > 0) return { error: "Ovaj račun ne može naručivati." };
       const frozen = await context.supabase.from("restaurants").select("id").eq("id", details.restaurant.id).eq("is_frozen", true).maybeSingle();
       if (frozen.error || frozen.data) return { error: "Restoran trenutačno ne prima narudžbe." };
       const totals = orderTotals(details, data.mode);

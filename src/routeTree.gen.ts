@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
 import { Route as PravilaKolacicaRouteImport } from './routes/pravila-kolacica'
 import { Route as PravilaPrivatnostiRouteImport } from './routes/pravila-privatnosti'
@@ -44,6 +45,11 @@ const AuthRoute = AuthRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NarudzbeRoute = NarudzbeRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/impressum': typeof ImpressumRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/impressum': typeof ImpressumRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/impressum': typeof ImpressumRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/forgot-password'
+    | '/impressum'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/forgot-password'
+    | '/impressum'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/forgot-password'
+    | '/impressum'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  ImpressumRoute: typeof ImpressumRoute
   NarudzbeRoute: typeof NarudzbeRoute
   PravilaKolacicaRoute: typeof PravilaKolacicaRoute
   PravilaPrivatnostiRoute: typeof PravilaPrivatnostiRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/narudzbe': {
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  ImpressumRoute: ImpressumRoute,
   NarudzbeRoute: NarudzbeRoute,
   PravilaKolacicaRoute: PravilaKolacicaRoute,
   PravilaPrivatnostiRoute: PravilaPrivatnostiRoute,

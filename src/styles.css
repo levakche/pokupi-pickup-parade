@@ -250,6 +250,3 @@
     bottom: -42px;
   }
 }
-.discovery-logo svg path {
-  stroke: var(--primary);
-}

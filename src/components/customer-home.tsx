@@ -98,7 +98,7 @@ export function CustomerHome() {
           className="discovery-top relative overflow-hidden bg-primary text-primary-foreground"
         >
           <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
-            <BrandLogo className="discovery-logo" />
+            <BrandLogo className="discovery-logo" uploadedMark />
             <Link
               to={isSignedIn ? "/profil" : "/auth"}
               className="rounded-full border border-primary-foreground/40 px-5 py-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"

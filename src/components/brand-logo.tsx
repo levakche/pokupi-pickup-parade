@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
+import bagLogo from "@/assets/pokupi-bag-logo.png.asset.json";
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -22,14 +23,16 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function BrandLogo({ className }: { className?: string }) {
+export function BrandLogo({ className, uploadedMark = false }: { className?: string; uploadedMark?: boolean }) {
   return (
     <Link
       to="/"
       aria-label="Pokupi — početna"
       className={cn("inline-flex items-center gap-2.5 text-primary", className)}
     >
-      <BrandMark />
+      {uploadedMark ? (
+        <img src={bagLogo.url} alt="" width={365} height={485} fetchPriority="high" className="h-14 w-auto shrink-0 object-contain" />
+      ) : <BrandMark />}
       <span className="font-display text-[1.75rem] font-extrabold tracking-[-0.055em] text-foreground">
         Pokupi
       </span>

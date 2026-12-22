@@ -54,3 +54,8 @@
 
 - [x] Pravila nove lozinke: najmanje 8 znakova, veliko i malo slovo te poseban znak; prikaz ✓/× pri registraciji i obnovi
 - [x] Testovi pravila i provjera oznaka tijekom upisivanja na mobitelu i računalu
+
+- [x] Prijedlozi adrese tijekom tipkanja i izričita potvrda gumbom „Spremi”
+- [x] Provjera spremanja i promjene adrese bez Google poziva u testnom okruženju
+- [x] Trajno spremanje odabrane adrese u privatni korisnički račun i vraćanje pri sljedećoj prijavi
+- [ ] Stvarni Google prijedlozi i spremanje odabrane Google adrese — čeka provjeru prijavljenog korisnika u pregledu; Google pozivi nisu podržani u agentovom testnom okruženju

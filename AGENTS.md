@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Google Maps address lookups run only in authenticated server functions via the connector gateway; use submit-only bounded lookups and Query caching to limit billable calls.
+- Google Maps address lookups run only in authenticated server functions via the connector gateway; use debounced, bounded autocomplete with per-interaction session tokens and Query caching; resolve the selected address only on explicit save to limit billable calls.

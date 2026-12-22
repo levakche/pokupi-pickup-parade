@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN saved_address text CHECK (char_length(saved_address) <= 180), ADD COLUMN saved_city text CHECK (char_length(saved_city) <= 100);

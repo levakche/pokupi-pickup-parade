@@ -146,6 +146,12 @@ function RootComponent() {
         void router.navigate({ to: "/reset-password", replace: true });
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        void queryClient.cancelQueries({ queryKey: ["saved-address"] });
+        queryClient.removeQueries({ queryKey: ["saved-address"] });
+        void queryClient.cancelQueries({ queryKey: ["address-suggestions"] });
+        queryClient.removeQueries({ queryKey: ["address-suggestions"] });
+      }
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });

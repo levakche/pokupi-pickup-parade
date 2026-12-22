@@ -18,15 +18,21 @@ export type Database = {
         Row: {
           display_name: string
           id: string
+          saved_address: string | null
+          saved_city: string | null
         }
         ComputedFields: never
         Insert: {
           display_name?: string
           id: string
+          saved_address?: string | null
+          saved_city?: string | null
         }
         Update: {
           display_name?: string
           id?: string
+          saved_address?: string | null
+          saved_city?: string | null
         }
         Relationships: []
       }

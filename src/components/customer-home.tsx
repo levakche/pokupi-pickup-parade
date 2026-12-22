@@ -1,17 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { findAddress } from "@/lib/location.functions";
-import { cityFromGuestAddress } from "@/lib/location";
+import { useQuery } from "@tanstack/react-query";
+import { getSavedAddress } from "@/lib/location.functions";
+import { AddressEntry } from "@/components/address-entry";
 import { foodPages } from "@/lib/food-categories";
 
-import { ArrowRight, MapPin, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CustomerAddressHeader } from "@/components/customer-address-header";
 import { DraggableCategory } from "@/components/draggable-category";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
 import burger from "@/assets/pokupi-burger.png.asset.json";
@@ -40,29 +38,15 @@ export function CustomerHome() {
   const isSignedIn = useCustomerSession();
   const { city = "", address: savedAddress = "" } = getRouteApi("/").useSearch();
   const navigate = useNavigate({ from: "/" });
-  const [address, setAddress] = useState(savedAddress);
   const selectedAddress = savedAddress;
   const [addressOpen, setAddressOpen] = useState(false);
-  const [guestError, setGuestError] = useState("");
-  const queryClient = useQueryClient();
-  const lookupAddress = useServerFn(findAddress);
-  const location = useMutation({
-    onSuccess: (choices) => {
-      if (choices.length === 1 && choices[0]) {
-        chooseCity(choices[0].city, choices[0].address);
-        setAddress(choices[0].address);
-        setAddressOpen(false);
-      }
-    },
-    mutationFn: (value: string) =>
-      queryClient.fetchQuery({
-        queryKey: ["address-city", value],
-        queryFn: () => lookupAddress({ data: { address: value } }),
-        staleTime: 5 * 60 * 1000,
-        gcTime: 5 * 60 * 1000,
-        retry: false,
-      }),
-  });
+  const readSaved = useServerFn(getSavedAddress);
+  const saved = useQuery({ queryKey: ["saved-address"], queryFn: () => readSaved(), enabled: isSignedIn, retry: false, staleTime: Infinity });
+  useEffect(() => {
+    if (!savedAddress && !city && saved.data?.saved_address && saved.data.saved_city) {
+      void navigate({ to: "/", search: { city: saved.data.saved_city, address: saved.data.saved_address }, replace: true });
+    }
+  }, [saved.data, savedAddress, city, navigate]);
   function chooseCity(value: string, chosenAddress: string) {
     void navigate({ to: "/", search: (prev) => ({ ...prev, city: value, address: chosenAddress }) });
   }
@@ -96,129 +80,12 @@ export function CustomerHome() {
             <div className="mx-auto max-w-md">
               {isSignedIn ? (
                 <CustomerAddressHeader address={selectedAddress} open={addressOpen} onOpenChange={setAddressOpen}>
-                  <form
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      if (!location.isPending) location.mutate(address.trim());
-                    }}
-                    className="flex items-center gap-2 rounded-2xl bg-card p-2 text-card-foreground"
-                  >
-                    <MapPin className="ml-2 size-5 shrink-0 text-primary" />
-                    <Input
-                      aria-label="Ulica, kućni broj i grad"
-                      placeholder="Ulica, kućni broj i grad"
-                      value={address}
-                      onChange={(event) => {
-                        setAddress(event.target.value);
-                        location.reset();
-                      }}
-                      required
-                      minLength={4}
-                      maxLength={180}
-                      disabled={location.isPending}
-                      className="min-w-0 border-0 bg-transparent px-1 shadow-none"
-                    />
-                    <Button
-                      type="submit"
-                      disabled={location.isPending}
-                      size="icon"
-                      aria-label="Pronađi adresu"
-                      className="shrink-0 rounded-xl"
-                    >
-                      <Search className="size-4" />
-                    </Button>
-                  </form>
-                  <p className="mt-2 text-center text-[10px] opacity-80">
-                    Pretragu adrese omogućuje Google Maps
-                  </p>
-                  {location.isPending && (
-                    <p role="status" className="mt-2 text-center text-xs">
-                      Tražim adresu…
-                    </p>
-                  )}
-                  {location.error && (
-                    <p role="alert" className="mt-2 text-xs">
-                      {location.error.message}
-                    </p>
-                  )}
-                  {location.data && (
-                    <div className="mt-3 rounded-xl bg-card p-2 text-card-foreground">
-                      {location.data.length ? (
-                        location.data.map((choice) => (
-                          <button
-                            type="button"
-                            key={choice.id}
-                            onClick={() => {
-                              chooseCity(choice.city, choice.address);
-                              setAddress(choice.address);
-                              setAddressOpen(false);
-                              location.reset();
-                            }}
-                            className="block min-h-11 w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            {choice.address}
-                          </button>
-                        ))
-                      ) : (
-                        <p role="status" className="p-2 text-xs">
-                          Adresa nije pronađena. Dodaj naziv grada i kućni broj.
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  <AddressEntry signedIn initialAddress={savedAddress} onSave={(value, chosenAddress) => { chooseCity(value, chosenAddress); setAddressOpen(false); }} />
                 </CustomerAddressHeader>
               ) : (
-                <div className="space-y-2">
-                  <form
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const enteredCity = cityFromGuestAddress(address);
-                      if (!enteredCity) {
-                        setGuestError("Upiši ulicu, kućni broj i grad, npr. Ilica 13, Zagreb.");
-                        return;
-                      }
-                      setGuestError("");
-                      chooseCity(enteredCity, address.trim());
-                    }}
-                    className="flex items-center gap-2 rounded-2xl bg-card p-2 text-card-foreground"
-                  >
-                    <MapPin className="ml-2 size-5 shrink-0 text-primary" />
-                    <Input
-                      aria-label="Ulica, kućni broj i grad"
-                      placeholder="Npr. Ilica 13, Zagreb"
-                      value={address}
-                      onChange={(event) => {
-                        setAddress(event.target.value);
-                        setGuestError("");
-                      }}
-                      required
-                      maxLength={180}
-                      className="min-w-0 border-0 bg-transparent px-1 shadow-none"
-                    />
-                    <Button
-                      type="submit"
-                      size="icon"
-                      aria-label="Prikaži ponudu za adresu"
-                      className="shrink-0 rounded-xl"
-                    >
-                      <Search className="size-4" />
-                    </Button>
-                  </form>
-                  {guestError && (
-                    <p role="alert" className="text-xs">
-                      {guestError}
-                    </p>
-                  )}
-                  <p className="text-center text-[10px] opacity-80">
-                    Gosti: ponuda prema upisanom gradu, bez Google provjere adrese.
-                  </p>
-                  <p className="text-center text-xs">
-                    <Link to="/auth" className="underline underline-offset-4">
-                      Prijavi se za Google Maps potvrdu adrese
-                    </Link>
-                  </p>
-                </div>
+                <AddressEntry signedIn={false} initialAddress={savedAddress} onSave={chooseCity} />
               )}
+              {isSignedIn && saved.error && <p role="alert" className="mt-2 text-xs">Spremljenu adresu nije moguće učitati. Unesi je ponovno.</p>}
               {city && !isSignedIn && (
                 <p className="mt-3 text-center text-xs">
                   Ponuda za grad: <strong>{city}</strong> · Preuzimanje

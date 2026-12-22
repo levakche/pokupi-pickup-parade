@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
+import { useCustomerPreferences } from "@/components/customer-preferences";
+
 type Point = { x: number; y: number };
 
 export function DraggableCategory({ children, selected, onSelect }: {
@@ -7,6 +9,7 @@ export function DraggableCategory({ children, selected, onSelect }: {
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useCustomerPreferences();
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const gesture = useRef<{
@@ -19,7 +22,7 @@ export function DraggableCategory({ children, selected, onSelect }: {
     <button
       type="button"
       aria-pressed={selected}
-      title="Povuci za pomicanje, dodirni za odabir"
+      title={t("Povuci za pomicanje, dodirni za odabir")}
       className="discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
       style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: dragging ? 3 : 1 }}
       onPointerDown={(event) => {

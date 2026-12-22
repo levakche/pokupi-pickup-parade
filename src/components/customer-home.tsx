@@ -89,7 +89,7 @@ export function CustomerHome() {
               ) : (
                 <AddressEntry signedIn={false} initialAddress={savedAddress} onSave={chooseCity} />
               )}
-              {isSignedIn && saved.error && <p role="alert" className="mt-2 text-xs">Spremljenu adresu nije moguće učitati. Unesi je ponovno.</p>}
+              {isSignedIn && saved.error && <p role="alert" className="mt-2 text-xs">{t("Spremljenu adresu nije moguće učitati. Unesi je ponovno.")}</p>}
               {city && !isSignedIn && (
                 <p className="mt-3 text-center text-xs">
                   Ponuda za grad: <strong>{city}</strong> · Preuzimanje
@@ -101,7 +101,7 @@ export function CustomerHome() {
             </h1>
             <div
               id="kategorije"
-              aria-label="Kategorije hrane"
+              aria-label={t("Kategorije hrane")}
               className="discovery-categories mx-auto mt-6 sm:mt-8"
             >
               <img
@@ -130,7 +130,7 @@ export function CustomerHome() {
                     />
                   </span>
                   <span className="mt-3 text-xs font-semibold text-primary-foreground sm:text-sm">
-                    {food.label}
+                    {t(food.label)}
                   </span>
                 </DraggableCategory>
               ))}
@@ -150,7 +150,7 @@ export function CustomerHome() {
             {suggestions.map((food) => (
               <button
                 type="button"
-                key={food.label}
+                key={t(food.label)}
                 aria-pressed={activeCategory === food.category}
                 onClick={() => {
                   showRestaurants(food.category);
@@ -168,7 +168,7 @@ export function CustomerHome() {
                   />
                 </span>
                 <span className="mt-2 block text-xs font-medium sm:mt-3 sm:text-base">
-                  {food.label}
+                  {t(food.label)}
                 </span>
               </button>
             ))}

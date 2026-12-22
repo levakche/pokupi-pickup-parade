@@ -80,3 +80,7 @@
 
 - [x] Otkrij prema redoslijedu referenci, samo hrana, uz spremljenu adresu i hrvatski/engleski prijevod
 - [x] Provjera pretrage, poveznica i rasporeda novog Otkrij na mobitelu i računalu
+
+- [ ] Prevesti kategorije početne i ukloniti veliko povećalo s Otkrij
+- [ ] Dodati Plaćanja u Postavke bez stvarne naplate i provjeriti oba jezika
+- [ ] Povezati stvarno plaćanje i sigurno upravljanje karticama — čeka povezivanje usluge naplate

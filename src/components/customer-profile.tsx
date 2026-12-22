@@ -57,14 +57,14 @@ export function CustomerProfile() {
   }
 
   const rowClass = "flex min-h-20 w-full items-center gap-4 border-b border-border/60 py-5 text-left text-base transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring";
-  const isSettingDetail = view === "language" || view === "appearance";
+  const isSettingDetail = view === "language" || view === "appearance" || view === "payments";
   const back = <Link to="/profil" search={isSettingDetail ? { view: "settings" } : view === "account" || view === "settings" || view === "help" ? {} : { view: "account" }} aria-label={t(isSettingDetail ? "Natrag na postavke" : view === "account" || view === "settings" || view === "help" ? "Natrag na profil" : "Natrag na račun")} className="flex size-11 items-center justify-center rounded-full bg-secondary text-primary"><ArrowLeft className="size-5" /></Link>;
   return (
     <div className="min-h-screen bg-background pb-28 text-foreground">
       {!view && <div className="bg-primary text-primary-foreground"><div className="mx-auto max-w-3xl px-5 pb-10 pt-6 sm:px-8"><div className="flex justify-end"><Link to="/profil" search={{ view: "help" }} className="rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-5 py-3 text-sm font-semibold">{t("Pomoć")}</Link></div><p className="mt-8 text-3xl font-extrabold tracking-tight">{isSignedIn ? ` ${t("Bok")}, ${account?.name ?? "…"}!` : "Bok!"}</p></div></div>}
       <main className={view ? "mx-auto max-w-3xl px-5 py-6 sm:px-8" : "relative mx-auto -mt-5 max-w-3xl rounded-t-3xl bg-card px-5 pb-8 pt-7 sm:px-8"}>
         {profileError && <p role="alert" className="mb-4 text-sm text-destructive">{profileError}</p>}
-        {view && <div className="mb-7 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">{back}<h1 className="text-center text-xl font-bold">{view === "language" ? t("Jezik") : view === "appearance" ? t("Izgled") : view === "settings" ? t("Postavke aplikacije") : view === "account" ? t("Račun") : view === "phone" ? "Telefonski broj" : view === "invoice" ? "Podaci za račun" : view === "delete" ? "Brisanje računa i podataka" : "Pomoć i podrška"}</h1></div>}
+        {view && <div className="mb-7 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">{back}<h1 className="text-center text-xl font-bold">{view === "payments" ? t("Plaćanja") : view === "language" ? t("Jezik") : view === "appearance" ? t("Izgled") : view === "settings" ? t("Postavke aplikacije") : view === "account" ? t("Račun") : view === "phone" ? "Telefonski broj" : view === "invoice" ? "Podaci za račun" : view === "delete" ? "Brisanje računa i podataka" : "Pomoć i podrška"}</h1></div>}
         {!isSignedIn ? <div className="py-8"><h1 className="text-3xl font-bold">Tvoj profil</h1><p className="mt-3 text-muted-foreground">Prijavi se za upravljanje svojim računom.</p><Button asChild className="mt-6 min-h-12 rounded-full"><Link to="/auth">{t("Prijava")}</Link></Button></div> : !view ? <>
           <h1 className="text-3xl font-extrabold">{t("Profil")}</h1>
           <Link to="/narudzbe" search={{ tab: "history" }} className={rowClass}><ReceiptText className="size-6 shrink-0" /><span className="flex-1">{t("Povijest narudžbi")}</span><span className="rounded-full bg-secondary px-3 py-2 text-xs font-semibold">{t("Prikaži")}</span></Link>

@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { CustomerOrders } from "@/components/customer-orders";
 
 export const Route = createFileRoute("/narudzbe")({
+  validateSearch: z.object({ tab: z.string().optional(), order: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Moje narudžbe | Pokupi" },

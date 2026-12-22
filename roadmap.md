@@ -59,3 +59,6 @@
 - [x] Provjera spremanja i promjene adrese bez Google poziva u testnom okruženju
 - [x] Trajno spremanje odabrane adrese u privatni korisnički račun i vraćanje pri sljedećoj prijavi
 - [ ] Stvarni Google prijedlozi i spremanje odabrane Google adrese — čeka provjeru prijavljenog korisnika u pregledu; Google pozivi nisu podržani u agentovom testnom okruženju
+
+- [x] Kartice U tijeku / Povijest i detalji probnih narudžbi s plaćanjem, naknadama i dostavom ili prikupom
+- [x] Testovi i mobilna provjera povijesti i detalja narudžbi

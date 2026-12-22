@@ -15,14 +15,14 @@ export type PastOrder = {
 export const demoPastOrders: PastOrder[] = [
   {
     id: "PK-2406", restaurantId: "zelena-zdjelica", restaurant: "Zelena zdjelica",
-    date: "12. prosinca 2026. · 12:40", payment: "Kartica (probni primjer)",
+    date: "12. prosinca 2026. · 12:40", payment: "Kartica",
     items: [{ name: "Bowl s piletinom", quantity: 1, priceCents: 1090 }, { name: "Vegetarijanski bowl", quantity: 1, priceCents: 890 }],
     fees: [{ label: "Naknada za dostavu", cents: 190 }, { label: "Naknada za uslugu", cents: 0 }],
     fulfillment: { type: "delivery", from: "Vlaška 28, Zagreb", to: "Ilica 1, Zagreb" },
   },
   {
     id: "PK-2382", restaurantId: "pizzeria-mondo", restaurant: "Pizzeria Mondo",
-    date: "10. prosinca 2026. · 18:30", payment: "Apple Pay (probni primjer)",
+    date: "10. prosinca 2026. · 18:30", payment: "Apple Pay",
     items: [{ name: "Margherita", quantity: 1, priceCents: 950 }, { name: "Tiramisu", quantity: 1, priceCents: 480 }],
     fees: [{ label: "Naknada za uslugu", cents: 0 }], fulfillment: { type: "pickup" },
   },

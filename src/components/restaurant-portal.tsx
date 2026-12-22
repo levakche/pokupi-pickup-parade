@@ -9,7 +9,6 @@ import {
   Clock3,
   Download,
   Edit3,
-  FileText,
   LayoutDashboard,
   Menu as MenuIcon,
   Plus,
@@ -185,7 +184,7 @@ export function RestaurantPortal({
 
   function downloadStatement() {
     const csv = [
-      "Pokupi — probni obračun",
+      "Pokupi — obračun",
       `Restoran;${restaurant.name}`,
       `Razdoblje;${period.label}`,
       "Narudžbe;180",
@@ -274,7 +273,7 @@ export function RestaurantPortal({
           <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                Probni podaci
+                Pregled
               </p>
               <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">
                 {navItems.find((item) => item.id === activeTab)?.label}
@@ -356,7 +355,7 @@ export function RestaurantPortal({
           <DialogContent className="rounded-3xl">
             <DialogHeader>
               <DialogTitle>Uredi jelo</DialogTitle>
-              <DialogDescription>Promjene se odnose samo na probni jelovnik.</DialogDescription>
+              <DialogDescription>Promjene se odmah vide u jelovniku.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
@@ -844,9 +843,6 @@ function PayoutsPanel({
             </span>
           </div>
         </div>
-        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <FileText className="h-4 w-4" /> Stvarne isplate nisu uključene u probnu verziju.
-        </p>
       </div>
     </section>
   );

@@ -27,7 +27,7 @@ describe("Stored orders", () => {
     const past = toPastOrder({ id: "1", code: "PK-ABC123", restaurantId: "pizzeria-mondo", restaurant: "Pizzeria Mondo", restaurantAddress: "Ilica 42, Zagreb", createdAt: created,
       items: [{ name: "Margherita", addons: ["Chilli ulje"], quantity: 2, unitCents: 1000 }], subtotalCents: 2000, deliveryCents: 0, totalCents: 2000,
       mode: "pickup", deliveryAddress: null, payment: "Kartica završava na 4242", charged: false, status: "received", isDemo: true, active: false }, "hr");
-    expect(past.payment).toBe("Kartica završava na 4242 · probna narudžba, nije naplaćeno");
+    expect(past.payment).toBe("Kartica završava na 4242");
     expect(orderAmounts(past).totalCents).toBe(2000);
     expect(fulfillmentDescription(past)).toBe("Prikup u restoranu");
   });

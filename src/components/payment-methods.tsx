@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadStripe, type Stripe as StripeJs, type StripeElementChangeEvent } from "@stripe/stripe-js";
 import { CardCvcElement, CardExpiryElement, CardNumberElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
-import { ChevronRight, CreditCard, FlaskConical, ShieldCheck, Smartphone } from "lucide-react";
+import { ChevronRight, CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { finishCardSetup, listPaymentMethods, removeSavedCard, setApplePay, startCardSetup } from "@/lib/payment-methods.functions";
@@ -82,7 +82,6 @@ function MethodList({ language }: { language: string }) {
       <h2 id="add-method" className={headingClass}>{tr("Dodaj novi način plaćanja", "Add new payment method")}</h2>
       <Link to="/profil" search={{ view: "payment-card" }} className={rowClass}><CreditCard className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Dodaj novu karticu", "Add new card")}</span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></Link>
       {device && !savedWallets.includes(device) && <button type="button" disabled={busy} onClick={() => toggleWallet.mutate({ wallet: device, enabled: true })} className={rowClass}><Smartphone className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Dodaj", "Add")} {walletNames[device]}<span className="block text-sm font-normal text-muted-foreground">{device === "apple_pay" ? tr("Dostupno na Apple uređajima", "Available on Apple devices") : tr("Dostupno na Android uređajima i u Chromeu", "Available on Android devices and in Chrome")}</span></span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></button>}
-      {isTest && <Link to="/profil" search={{ view: "payment-test" }} className={rowClass}><FlaskConical className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Testno plaćanje", "Test payment")}</span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></Link>}
     </section>
     {busy && <p role="status">{tr("Spremam…", "Saving…")}</p>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error.message}</p>}
@@ -157,7 +156,6 @@ function CardForm({ language }: { language: string }) {
     {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
   </div>;
   return <form onSubmit={submit} className="space-y-6 py-2" noValidate>
-    {isTest && <p role="note" className="rounded-2xl border border-primary/30 bg-secondary p-4 text-sm font-semibold text-secondary-foreground">{tr("Testni način: koristi 4242 4242 4242 4242, budući datum i bilo koji CVC. Ne unosi stvarnu karticu.", "Test mode: use 4242 4242 4242 4242, a future date and any CVC. Do not enter a real card.")}</p>}
     {style ? <>
       {frame("card-number", tr("Broj kartice", "Card number"), fieldError["number"], <CardNumberElement id="card-number" options={{ style, placeholder: "0000 0000 0000 0000", disableLink: true }} onChange={track("number")} />, <CreditCard className="size-6 shrink-0 text-muted-foreground" aria-hidden="true" />)}
       <div className="grid grid-cols-2 gap-4">

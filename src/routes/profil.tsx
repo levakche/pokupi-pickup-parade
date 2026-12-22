@@ -8,11 +8,11 @@ export const Route = createFileRoute("/profil")({
   head: () => ({
     meta: [
       { title: "Moj profil | Pokupi" },
-      { name: "description", content: "Upravljaj svojim Pokupi profilom i probnim postavkama." },
+      { name: "description", content: "Upravljaj svojim Pokupi profilom i postavkama." },
       { property: "og:title", content: "Moj profil | Pokupi" },
       {
         property: "og:description",
-        content: "Upravljaj svojim Pokupi profilom i probnim postavkama.",
+        content: "Upravljaj svojim Pokupi profilom i postavkama.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

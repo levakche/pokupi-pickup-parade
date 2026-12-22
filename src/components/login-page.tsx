@@ -37,13 +37,13 @@ export function LoginPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Probni prostori i administratorska prijava
+            Prostori i administratorska prijava
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
             Dobro došli u Pokupi.
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Kupac i restoran dostupni su kao probni prikazi. Administratorski prostor otvara se
+            Odaberi prostor kupca ili restorana. Administratorski prostor otvara se
             stvarnom prijavom.
           </p>
         </div>

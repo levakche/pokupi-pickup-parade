@@ -58,8 +58,8 @@ export function CheckoutPage() {
             <Check className="size-8" aria-hidden="true" />
           </div>
           <DialogHeader className="text-center sm:text-center">
-            <DialogTitle className="font-display text-3xl">{t("Probna narudžba je zaprimljena")}</DialogTitle>
-            <DialogDescription>{t("Ovo je probna ponuda: ništa nije naplaćeno i restoran ne priprema hranu.")}</DialogDescription>
+            <DialogTitle className="font-display text-3xl">{t("Narudžba je zaprimljena")}</DialogTitle>
+            <DialogDescription>{t("Prati je u Narudžbama pod „U tijeku”.")}</DialogDescription>
           </DialogHeader>
           <dl className="space-y-2 rounded-3xl bg-secondary p-5 text-left text-sm">
             <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Narudžba")}</dt><dd className="font-bold">{confirmation.code}</dd></div>
@@ -245,7 +245,7 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
         <SheetDescription className="sr-only">{t("Odaberi način plaćanja za ovu narudžbu.")}</SheetDescription>
         {checkout ? (
           <div className="mt-4 space-y-4">
-            <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(apple ? "Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje." : "Testno plaćanje: dodirni gumb Google Pay na vrhu obrasca. Novac se ne naplaćuje.")}</p>
+            <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(apple ? "Dodirni gumb Apple Pay na vrhu obrasca." : "Dodirni gumb Google Pay na vrhu obrasca.")}</p>
             <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate({ kind: wallet ?? "google_pay", sessionId: checkout.sessionId }) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
             <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate({ kind: wallet ?? "google_pay", sessionId: checkout.sessionId })}>{t("Provjeri status plaćanja")}</Button>
             {verify.error && <p role="alert" className="text-sm text-destructive">{verify.error.message}</p>}
@@ -266,8 +266,7 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
           <span className="text-lg font-medium">{t("Dodaj novu karticu")}</span>
           <ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" />
         </Link>
-        <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(selected === WALLET ? (apple ? "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje." : "Testni način: Google Pay otvara stvarni Googleov prozor, ali se novac ne naplaćuje.") : "Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
-        <button type="button" disabled={!paymentLabel || applePay.isPending || verify.isPending} onClick={() => (selected === WALLET ? applePay.mutate() : verify.mutate({ kind: "card", label: paymentLabel }))} className={`${cartActionClass} mt-4 w-full`}>{verify.isPending ? t("Spremam narudžbu…") : applePay.isPending ? t("Otvaram plaćanje…") : selected === WALLET ? `${t(apple ? "Plati Apple Payem" : "Plati Google Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
+        <button type="button" disabled={!paymentLabel || applePay.isPending || verify.isPending} onClick={() => (selected === WALLET ? applePay.mutate() : verify.mutate({ kind: "card", label: paymentLabel }))} className={`${cartActionClass} mt-4 w-full`}>{verify.isPending ? t("Spremam narudžbu…") : applePay.isPending ? t("Otvaram plaćanje…") : selected === WALLET ? `${t(apple ? "Plati Apple Payem" : "Plati Google Payem")} · ${total}` : `${t("Potvrdi narudžbu")} · ${total}`}</button>
         {(applePay.error ?? verify.error) && <p role="alert" className="mt-3 text-sm text-destructive">{(applePay.error ?? verify.error)?.message}</p>}
 
         </>)}

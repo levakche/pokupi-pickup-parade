@@ -119,7 +119,7 @@ const english: Record<string, string> = {
   "Što ima u tvojoj blizini?": "What’s near you?",
   "Unesi adresu da prikažemo ponudu za tvoj grad.": "Enter your address to see food in your city.",
   "Nema rezultata za ovaj odabir": "No results for this selection",
-  "Pokušaj s drugom kategorijom ili ukloni filtre. Probna ponuda dostupna je samo za Zagreb.": "Try another category or remove filters. Demo food listings are only available in Zagreb.",
+  "Pokušaj s drugom kategorijom ili ukloni filtre. Ponuda je zasad dostupna samo za Zagreb.": "Try another category or remove filters. Food listings are currently available only in Zagreb.",
   "Restorani za tebe": "Restaurants for you",
   "u tvojoj blizini": "near you",
   "Probna ponuda · primjeri restorana i cijena": "Demo listings · sample restaurants and prices",
@@ -172,8 +172,7 @@ const english: Record<string, string> = {
   "Pronađi novi restoran": "Find a new restaurant",
   "Naknada za dostavu": "Delivery fee",
   "Naknada za uslugu": "Service fee",
-  "Kartica (probni primjer)": "Card (demo example)",
-  "Apple Pay (probni primjer)": "Apple Pay (demo example)",
+  "Kartica": "Card",
   "Dodaj novu karticu": "Add new card", "Testno plaćanje": "Test payment", "Natrag na plaćanja": "Back to payments",
   "12. prosinca 2026. · 12:40": "12 December 2026 · 12:40",
   "10. prosinca 2026. · 18:30": "10 December 2026 · 18:30",
@@ -255,6 +254,12 @@ const english: Record<string, string> = {
   "Plati Google Payem": "Pay with Google Pay",
   "Testni način: Google Pay otvara stvarni Googleov prozor, ali se novac ne naplaćuje.": "Test mode: Google Pay opens Google's real payment window, but no money is charged.",
   "Testno plaćanje: dodirni gumb Google Pay na vrhu obrasca. Novac se ne naplaćuje.": "Test payment: tap the Google Pay button at the top of the form. No money is charged.",
+  "Narudžba je zaprimljena": "Order received",
+  "Prati je u Narudžbama pod „U tijeku”.": "Follow it in Orders under “In progress”.",
+  "Dodirni gumb Apple Pay na vrhu obrasca.": "Tap the Apple Pay button at the top of the form.",
+  "Dodirni gumb Google Pay na vrhu obrasca.": "Tap the Google Pay button at the top of the form.",
+  "Potvrdi narudžbu": "Confirm order",
+  "Zaprimljeno": "Received",
 };
 const PreferencesContext = createContext({ language: "hr", appearance: "light", t: (text: string) => text });
 export const useCustomerPreferences = () => useContext(PreferencesContext);

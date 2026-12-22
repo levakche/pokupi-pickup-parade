@@ -49,7 +49,7 @@ function ActiveOrder({ order }: { order: StoredOrder }) {
     <article className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary"><Clock3 className="h-3.5 w-3.5" /> {t(statuses[step] ?? "Primljeno")}{order.isDemo && ` · ${t("Probna narudžba")}`}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary"><Clock3 className="h-3.5 w-3.5" /> {t(statuses[step] ?? "Primljeno")}</span>
           <h3 className="mt-3 truncate text-xl font-bold">{order.restaurant}</h3>
           <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {order.mode === "delivery" ? `${t("Dostava")}: ${order.deliveryAddress ?? ""}` : `${t("Prikup u restoranu")}: ${order.restaurantAddress}`}</p>
         </div>
@@ -69,7 +69,6 @@ function ActiveOrder({ order }: { order: StoredOrder }) {
             </li>
           ))}
         </ol>
-        {order.isDemo && <p className="mt-4 text-xs text-muted-foreground">{t("Probna ponuda: restoran ne priprema ovu narudžbu.")}</p>}
       </div>
       <div className="space-y-3 p-5 text-sm sm:p-6">
         {order.items.map((item) => (
@@ -101,7 +100,6 @@ export function CustomerOrders() {
   return (
     <div className="min-h-screen bg-background pb-28 text-foreground">
       <main className="mx-auto max-w-3xl px-5 py-7 sm:px-6 sm:py-10">
-        <p className="mb-5 text-xs text-muted-foreground">{t("Probni prikaz · primjeri narudžbi, plaćanja i adresa")}</p>
         {selectedOrder ? <OrderDetails order={selectedOrder} /> : <>
         <h1 className="text-4xl font-extrabold tracking-tight">{t("Narudžbe")}</h1>
         <Tabs value={tab === "history" ? "history" : "progress"} onValueChange={(value) => { void navigate({ search: { tab: value }, replace: false }); }} className="mt-7">

@@ -89,7 +89,7 @@ export function AdminPortal() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              Probni podaci · 16.–31. 12. 2026.
+              16.–31. 12. 2026.
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">Pregled sustava</h1>
             <p className="mt-2 text-muted-foreground">
@@ -205,9 +205,6 @@ export function AdminPortal() {
             </table>
           </div>
         </section>
-        <p className="mt-5 text-xs text-muted-foreground">
-          Stvarne isplate, plaćanja i fiskalizacija nisu uključeni u ovu probnu verziju.
-        </p>
       </main>
     </div>
   );

@@ -16,8 +16,8 @@ const content = {
         text: "Pokupi omogućuje pregled lokalnih restorana i jelovnika, odabir hrane i pripremu narudžbe za preuzimanje. Dostava je opcionalna kada je restoran nudi. Unesena adresa određuje grad ponude. Pregled aplikacije dostupan je i gostima.",
       },
       {
-        title: "Probna verzija i naručivanje",
-        text: "Trenutačna verzija sadrži probne restorane, jelovnike i cijene izražene u eurima. Stvarno plaćanje, isplate i fiskalizacija nisu aktivni. Probna potvrda narudžbe nije dokaz stvarne kupnje, naplate ili obveze restorana da pripremi obrok. Prije uključivanja stvarnih narudžbi bit će potrebno odrediti ugovornu stranu, cijenu i troškove, rokove preuzimanja, otkazivanje, povrate i prigovore.",
+        title: "Naručivanje",
+        text: "Cijene u aplikaciji izražene su u eurima. Narudžba se potvrđuje na stranici Naplata, nakon čega je vidljiva u korisničkom računu pod Narudžbama. Na preuzimanje, otkazivanje, povrate i prigovore primjenjuju se važeći propisi o zaštiti potrošača.",
       },
       {
         title: "Korisnički račun",
@@ -29,7 +29,7 @@ const content = {
       },
       {
         title: "Sadržaj i dostupnost",
-        text: "Za sadržaj platforme odgovoran je Fluent Media Studio, obrt za digitalne usluge. Nastojimo održavati podatke točnima i ažurnima, ali moguća su odstupanja i privremena nedostupnost. Posebno provjerite oznake probne ponude. Ova odredba ne isključuje odgovornost koja se prema važećem pravu ne smije isključiti niti ograničava obvezna prava potrošača.",
+        text: "Za sadržaj platforme odgovoran je Fluent Media Studio, obrt za digitalne usluge. Nastojimo održavati podatke točnima i ažurnima, ali moguća su odstupanja i privremena nedostupnost. Ova odredba ne isključuje odgovornost koja se prema važećem pravu ne smije isključiti niti ograničava obvezna prava potrošača.",
       },
       {
         title: "Mjerodavno pravo i sporovi",
@@ -70,7 +70,7 @@ const content = {
       },
       {
         title: "Izmjene pravila",
-        text: "Promjene načina obrade i nove funkcije potrebno je odraziti u ovim pravilima prije njihove primjene. Ovaj tekst opisuje trenutačnu probnu verziju i zahtijeva dopunu nepotvrđenih podataka.",
+        text: "Promjene načina obrade i nove funkcije potrebno je odraziti u ovim pravilima prije njihove primjene.",
       },
     ],
   },
@@ -127,11 +127,7 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
       <main className="mx-auto w-full max-w-3xl px-6 pb-12">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Pokupi</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{page.title}</h1>
-        <aside className="my-7 rounded-2xl border border-border bg-secondary p-5 text-sm leading-6">
-          <strong>Za trenutačnu probnu verziju Pokupija.</strong> Tekst je sastavljen iz podataka
-          pružatelja i funkcija aplikacije. Prije stvarnog poslovanja treba potvrditi rokove
-          čuvanja, pravne osnove i uvjete stvarnih narudžbi te provesti pravnu provjeru.
-        </aside>
+        <div className="h-7" />
         <div className="space-y-8">
           {page.sections.map((section) => (
             <section key={section.title}>

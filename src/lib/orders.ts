@@ -20,9 +20,8 @@ export function orderDate(createdAt: string, language: string) {
 }
 
 export function orderPaymentText(order: Pick<StoredOrder, "payment" | "charged" | "isDemo">, language: string) {
-  if (!order.isDemo) return order.payment;
-  const en = language === "en";
-  return `${order.payment} · ${order.charged ? (en ? "test payment, no real money" : "testno plaćanje, bez stvarnog novca") : en ? "demo order, not charged" : "probna narudžba, nije naplaćeno"}`;
+  void language;
+  return order.payment;
 }
 
 export function toPastOrder(order: StoredOrder, language: string): PastOrder {
@@ -32,6 +31,6 @@ export function toPastOrder(order: StoredOrder, language: string): PastOrder {
     items: order.items.map((item) => ({ name: item.addons.length ? `${item.name} (${item.addons.join(", ")})` : item.name, quantity: item.quantity, priceCents: item.unitCents })),
     fees: order.mode === "delivery" ? [{ label: "Naknada za dostavu", cents: order.deliveryCents }] : [],
     fulfillment: order.mode === "delivery" ? { type: "delivery", from: order.restaurantAddress, to: order.deliveryAddress ?? "" } : { type: "pickup" },
-    ...(order.isDemo && { statusLabel: "Probna narudžba", totalLabel: "Ukupno" }),
+    ...(order.isDemo && { statusLabel: "Zaprimljeno", totalLabel: "Ukupno" }),
   };
 }

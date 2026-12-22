@@ -1,16 +1,14 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { findAddress } from "@/lib/location.functions";
-import { cityFromGuestAddress, restaurantMatchesCity } from "@/lib/location";
+import { cityFromGuestAddress } from "@/lib/location";
 
-import { ArrowRight, Clock3, MapPin, Search } from "lucide-react";
+import { ArrowRight, MapPin, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { CustomerBottomNav } from "@/components/customer-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { categories, formatPrice, restaurants } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
 import burger from "@/assets/pokupi-burger.png.asset.json";
@@ -61,31 +59,10 @@ export function CustomerHome() {
   function chooseCity(value: string) {
     void navigate({ to: "/", search: (prev) => ({ ...prev, city: value }) });
   }
-  const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Sve");
-  const filteredRestaurants = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("hr");
-    return restaurants.filter((restaurant) => {
-      const matchesCategory =
-        activeCategory === "Sve" || restaurant.categories.includes(activeCategory);
-      const searchable = [
-        restaurant.name,
-        restaurant.cuisine,
-        ...restaurant.menu.map((item) => item.name),
-      ]
-        .join(" ")
-        .toLocaleLowerCase("hr");
-      return (
-        restaurantMatchesCity(restaurant.address, city) &&
-        matchesCategory &&
-        (!query || searchable.includes(query))
-      );
-    });
-  }, [activeCategory, search, city]);
 
   function showRestaurants(category = activeCategory) {
     setActiveCategory(category);
-    document.getElementById("restorani")?.scrollIntoView({ block: "start" });
   }
 
   return (
@@ -249,9 +226,9 @@ export function CustomerHome() {
               {foodCategories.map((food, index) => (
                 <button
                   key={food.category}
+                  aria-pressed={activeCategory === food.category}
                   type="button"
                   onClick={() => {
-                    setSearch("");
                     showRestaurants(food.category);
                   }}
                   className={cn(
@@ -292,8 +269,8 @@ export function CustomerHome() {
               <button
                 type="button"
                 key={food.label}
+                aria-pressed={activeCategory === food.category}
                 onClick={() => {
-                  setSearch("");
                   showRestaurants(food.category);
                 }}
                 className="group min-w-0 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -317,7 +294,6 @@ export function CustomerHome() {
           <button
             type="button"
             onClick={() => {
-              setSearch("");
               showRestaurants("Sve");
             }}
             className="relative mt-7 flex min-h-32 w-full items-center justify-between gap-3 overflow-hidden rounded-3xl border border-border bg-secondary px-5 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:mt-9 sm:px-8"
@@ -338,154 +314,8 @@ export function CustomerHome() {
               className="absolute -right-12 -top-8 size-52 rounded-full bg-primary/10"
             />
           </button>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              showRestaurants();
-            }}
-            className="mt-7 flex items-center gap-2 rounded-2xl border border-border bg-card p-2"
-          >
-            <Search className="ml-2 size-5 shrink-0 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Restoran ili omiljeno jelo"
-              aria-label="Traži restoran ili jelo"
-              suppressHydrationWarning
-              className="h-11 min-w-0 border-0 bg-transparent px-1 shadow-none"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              aria-label="Pretraži restorane"
-              className="size-11 shrink-0 rounded-xl"
-            >
-              <ArrowRight className="size-5" />
-            </Button>
-          </form>
-        </section>
-        <section
-          id="restorani"
-          aria-labelledby="restaurants-title"
-          className="scroll-mt-24 border-y border-border bg-card"
-        >
-          <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  Lokalna ponuda · probni podaci
-                </p>
-                <h2
-                  id="restaurants-title"
-                  className="text-2xl font-semibold tracking-tight sm:text-3xl"
-                >
-                  Restorani za tvoj sljedeći obrok
-                </h2>
-              </div>
-              <span role="status" className="text-xs text-muted-foreground">
-                {filteredRestaurants.length}{" "}
-                {filteredRestaurants.length === 1 ? "restoran" : "restorana"}
-              </span>
-            </div>
-            <div className="mb-8 flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <button
-                  key={category.id}
-                  type="button"
-                  aria-pressed={activeCategory === category.id}
-                  onClick={() => setActiveCategory(category.id)}
-                  className={cn(
-                    "min-h-10 border px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                    activeCategory === category.id
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-muted-foreground hover:border-primary",
-                  )}
-                >
-                  {category.label}
-                </button>
-              ))}
-              {search && (
-                <Button variant="ghost" onClick={() => setSearch("")}>
-                  Očisti
-                </Button>
-              )}
-            </div>
-            {filteredRestaurants.length ? (
-              <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredRestaurants.map((restaurant) => (
-                  <Link
-                    key={restaurant.id}
-                    to="/restoran/$restaurantId"
-                    params={{ restaurantId: restaurant.id }}
-                    className="group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                  >
-                    <div className="relative">
-                      <img
-                        src={restaurant.image}
-                        alt={`${restaurant.name} — ${restaurant.cuisine}`}
-                        width={600}
-                        height={450}
-                        loading="lazy"
-                        className="aspect-[4/3] w-full rounded-2xl object-cover"
-                      />
-                      <span className="absolute left-3 top-3 bg-card px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                        {restaurant.open ? "Otvoreno" : "Zatvoreno"}
-                      </span>
-                    </div>
-                    <div className="mt-4 flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                          {restaurant.cuisine}
-                        </p>
-                        <h3 className="mt-1 text-lg font-semibold tracking-tight group-hover:text-primary">
-                          {restaurant.name}
-                        </h3>
-                      </div>
-                      <ArrowRight className="mt-4 size-5 shrink-0 text-primary" />
-                    </div>
-                    <p className="mt-2 text-xs text-muted-foreground">{restaurant.address}</p>
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock3 className="size-3.5" />
-                        {restaurant.prepTime}
-                      </span>
-                      <span>
-                        {restaurant.delivery
-                          ? `Dostava ${formatPrice(restaurant.deliveryFee)}`
-                          : "Samo preuzimanje"}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="border-y border-border py-12 text-center">
-                <h3 className="text-lg font-semibold">
-                  {!city ? "Odaberi lokaciju za prikaz restorana" : "Nema takvih rezultata"}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {!city
-                    ? "Unesi ulicu, kućni broj i grad u polje na vrhu."
-                    : `Za ${city} nema restorana koji odgovaraju odabiru. Probna ponuda trenutačno je dostupna samo za Zagreb.`}
-                </p>
-                <Button
-                  className="mt-5 rounded-sm"
-                  onClick={() => {
-                    setSearch("");
-                    setActiveCategory("Sve");
-                  }}
-                >
-                  Pokaži sve restorane
-                </Button>
-              </div>
-            )}
-          </div>
         </section>
       </main>
-      <footer className="mx-auto max-w-5xl px-5 py-7 text-center text-xs text-muted-foreground sm:px-8">
-        Probno izdanje · restorani i ponuda služe za demonstraciju.
-      </footer>
-      <CustomerBottomNav active="home" />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { validateNewPassword } from "@/lib/password-rules";
+import { PasswordRequirements } from "@/components/password-requirements";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -126,6 +127,7 @@ export function SignupPage() {
                 id="signup-password"
                 type="password"
                 autoComplete="new-password"
+                aria-describedby="signup-password-requirements"
                 required
                 minLength={8}
                 value={password}
@@ -133,7 +135,7 @@ export function SignupPage() {
                 disabled={pending}
                 className="auth-input h-12"
               />
-              <p className="text-xs text-muted-foreground">Najmanje 8 znakova.</p>
+              <PasswordRequirements password={password} id="signup-password-requirements" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="signup-repeat">Potvrdi lozinku</Label>

@@ -51,3 +51,6 @@
 
 - [x] Sastaviti tri pravna teksta iz dostavljenih podataka i funkcija aplikacije, ukloniti zaseban Impressum i provjeriti poveznice
 - [x] Dopuniti sve tri pravne stranice punim nazivom obrta, OIB-om i kontaktnom e-adresom vlasnika
+
+- [x] Pravila nove lozinke: najmanje 8 znakova, veliko i malo slovo te poseban znak; prikaz ✓/× pri registraciji i obnovi
+- [x] Testovi pravila i provjera oznaka tijekom upisivanja na mobitelu i računalu

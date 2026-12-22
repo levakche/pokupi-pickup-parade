@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { SignupPage } from "@/components/signup-page";
@@ -23,6 +23,30 @@ function fill(repeated = "StrongPass123!") {
   fireEvent.click(screen.getByRole("button", { name: "Kreiraj račun" }));
 }
 describe("Registracija korisnika", () => {
+  it("shows unmet rules and updates each rule as the password is typed", () => {
+    render(<SignupPage />);
+    const rules = screen.getByRole("list", { name: "Uvjeti lozinke" });
+    expect(within(rules).getAllByText("Nije ispunjeno:")).toHaveLength(4);
+    fireEvent.change(screen.getByLabelText("Lozinka", { exact: true }), { target: { value: "A" } });
+    expect(within(rules).getAllByText("Ispunjeno:")).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText("Lozinka", { exact: true }), {
+      target: { value: "Abcdefg!" },
+    });
+    expect(within(rules).getAllByText("Ispunjeno:")).toHaveLength(4);
+    expect(within(rules).queryByText("Nije ispunjeno:")).not.toBeInTheDocument();
+  });
+  it("does not submit a password missing a required special character", () => {
+    render(<SignupPage />);
+    fireEvent.change(screen.getByLabelText("Ime"), { target: { value: "Ivana" } });
+    fireEvent.change(screen.getByLabelText("E-adresa"), { target: { value: "ivana@example.com" } });
+    fireEvent.change(screen.getByLabelText("Lozinka", { exact: true }), {
+      target: { value: "Abcdefg1" },
+    });
+    fireEvent.change(screen.getByLabelText("Potvrdi lozinku"), { target: { value: "Abcdefg1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Kreiraj račun" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("poseban znak");
+    expect(mocks.signup).not.toHaveBeenCalled();
+  });
   it("šalje ime bez izbora ili slanja uloge i čeka potvrdu e-adrese", async () => {
     render(<SignupPage />);
     fill();

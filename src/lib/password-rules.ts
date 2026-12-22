@@ -1,10 +1,38 @@
 export const MIN_PASSWORD_LENGTH = 8;
 
+export function passwordRequirements(password: string) {
+  return [
+    {
+      id: "length",
+      label: `Najmanje ${MIN_PASSWORD_LENGTH} znakova`,
+      met: Array.from(password).length >= MIN_PASSWORD_LENGTH,
+      error: `Lozinka mora imati najmanje ${MIN_PASSWORD_LENGTH} znakova.`,
+    },
+    {
+      id: "uppercase",
+      label: "Barem jedno veliko slovo",
+      met: /\p{Lu}/u.test(password),
+      error: "Lozinka mora imati barem jedno veliko slovo.",
+    },
+    {
+      id: "lowercase",
+      label: "Barem jedno malo slovo",
+      met: /\p{Ll}/u.test(password),
+      error: "Lozinka mora imati barem jedno malo slovo.",
+    },
+    {
+      id: "special",
+      label: "Barem jedan poseban znak",
+      met: /[\p{P}\p{S}]/u.test(password),
+      error: "Lozinka mora imati barem jedan poseban znak (npr. !, @ ili #).",
+    },
+  ];
+}
+
 /** Returns a Croatian message when the new password cannot be used, otherwise null. */
 export function validateNewPassword(password: string, repeated: string): string | null {
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Lozinka mora imati najmanje ${MIN_PASSWORD_LENGTH} znakova.`;
-  }
+  const unmet = passwordRequirements(password).find((rule) => !rule.met);
+  if (unmet) return unmet.error;
   if (password !== repeated) {
     return "Lozinke se ne podudaraju.";
   }

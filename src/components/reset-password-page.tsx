@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { accountDestination } from "@/lib/account-destination";
+import { PasswordRequirements } from "@/components/password-requirements";
 import {
   MIN_PASSWORD_LENGTH,
   describePasswordError,
@@ -112,11 +113,13 @@ export function ResetPasswordPage() {
                     id="new-password"
                     type="password"
                     autoComplete="new-password"
+                    aria-describedby="reset-password-requirements"
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className="h-12 rounded-2xl"
                   />
+                  <PasswordRequirements password={password} id="reset-password-requirements" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="repeat-password">Ponovite lozinku</Label>

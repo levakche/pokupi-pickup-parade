@@ -7,6 +7,7 @@ import { cityFromGuestAddress } from "@/lib/location";
 
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { CustomerAddressHeader } from "@/components/customer-address-header";
 import { DraggableCategory } from "@/components/draggable-category";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,8 @@ export function CustomerHome() {
   const { city = "" } = getRouteApi("/").useSearch();
   const navigate = useNavigate({ from: "/" });
   const [address, setAddress] = useState("");
+  const [selectedAddress, setSelectedAddress] = useState("");
+  const [addressOpen, setAddressOpen] = useState(false);
   const [guestError, setGuestError] = useState("");
   const queryClient = useQueryClient();
   const lookupAddress = useServerFn(findAddress);
@@ -47,6 +50,8 @@ export function CustomerHome() {
       if (choices.length === 1 && choices[0]) {
         chooseCity(choices[0].city);
         setAddress(choices[0].address);
+        setSelectedAddress(choices[0].address);
+        setAddressOpen(false);
       }
     },
     mutationFn: (value: string) =>
@@ -76,19 +81,19 @@ export function CustomerHome() {
           id="istrazi"
           className="discovery-top relative overflow-hidden bg-primary text-primary-foreground"
         >
-          <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
+          {!isSignedIn && <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
             <BrandLogo className="discovery-logo" uploadedMark />
             <Link
-              to={isSignedIn ? "/profil" : "/auth"}
+              to="/auth"
               className="rounded-full border border-primary-foreground/40 px-5 py-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
             >
-              {isSignedIn ? "Profil" : "Prijava"}
+              Prijava
             </Link>
-          </header>
+          </header>}
           <div className="mx-auto max-w-3xl px-5 pb-16 pt-5 sm:px-8 sm:pb-24 sm:pt-8">
             <div className="mx-auto max-w-md">
               {isSignedIn ? (
-                <>
+                <CustomerAddressHeader address={selectedAddress} open={addressOpen} onOpenChange={setAddressOpen}>
                   <form
                     onSubmit={(event) => {
                       event.preventDefault();
@@ -144,6 +149,8 @@ export function CustomerHome() {
                             onClick={() => {
                               chooseCity(choice.city);
                               setAddress(choice.address);
+                              setSelectedAddress(choice.address);
+                              setAddressOpen(false);
                               location.reset();
                             }}
                             className="block min-h-11 w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
@@ -158,7 +165,7 @@ export function CustomerHome() {
                       )}
                     </div>
                   )}
-                </>
+                </CustomerAddressHeader>
               ) : (
                 <div className="space-y-2">
                   <form
@@ -211,7 +218,7 @@ export function CustomerHome() {
                   </p>
                 </div>
               )}
-              {city && (
+              {city && !isSignedIn && (
                 <p className="mt-3 text-center text-xs">
                   Ponuda za grad: <strong>{city}</strong> · Preuzimanje
                 </p>

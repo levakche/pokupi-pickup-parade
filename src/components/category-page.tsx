@@ -27,9 +27,6 @@ export function CategoryPage() {
         <section className="px-5 pt-5">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <div className="relative mt-5"><Search className="absolute left-4 top-3.5 size-5 text-muted-foreground" /><Input aria-label={`Pretraži: ${title}`} placeholder={`Pretraži ${title.toLocaleLowerCase("hr")}`} value={q} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, q: event.target.value }), replace: true }); }} className="h-12 rounded-full bg-secondary pl-12" /></div>
-          <nav aria-label="Kategorije hrane" className="mt-6 flex gap-5 overflow-x-auto pb-3">
-            {foodPages.map((food) => <Link key={food.slug} to="/kategorija/$category" params={{ category: food.slug }} search={{ city, address }} aria-current={category === food.slug ? "page" : undefined} className="flex w-20 shrink-0 flex-col items-center gap-2 text-xs font-semibold"><img src={food.image} alt="" width={80} height={80} className={cn("size-20 rounded-full bg-secondary p-2", category === food.slug && "ring-2 ring-primary ring-offset-2")} /><span>{food.label}</span></Link>)}
-          </nav>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-xs font-semibold"><Footprints className="size-4" />Preuzimanje</span>
             <button type="button" aria-pressed={open} onClick={() => { void navigate({ search: (prev) => ({ ...prev, open: !open }) }); }} className={cn("h-10 rounded-full border border-border px-4 text-xs font-semibold", open ? "bg-primary text-primary-foreground" : "bg-card")}>Otvoreno sada</button>

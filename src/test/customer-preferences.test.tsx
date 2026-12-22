@@ -11,12 +11,17 @@ afterEach(() => { cleanup(); state.read.mockReset(); });
 function Labels() { const { t } = useCustomerPreferences(); return <p>{t("Postavke aplikacije")}</p>; }
 function tree(signedIn: boolean, client: QueryClient) { return <QueryClientProvider client={client}><CustomerSessionContext.Provider value={signedIn}><CustomerPreferencesProvider><Labels /></CustomerPreferencesProvider></CustomerSessionContext.Provider></QueryClientProvider>; }
 describe("Customer preferences", () => {
+ it("saves the selected language without changing the dark appearance", async () => {
+  state.read.mockResolvedValue({ app_language: "hr", app_appearance: "dark" });
+  render(<QueryClientProvider client={new QueryClient()}><CustomerSessionContext.Provider value={true}><CustomerPreferencesProvider><CustomerSettings view="language" /></CustomerPreferencesProvider></CustomerSessionContext.Provider></QueryClientProvider>);
+  await waitFor(() => expect(document.documentElement).toHaveClass("customer-dark"));
+  fireEvent.click(await screen.findByRole("radio", { name: "English" }));
+  await waitFor(() => expect(state.read).toHaveBeenCalledWith({ data: { app_language: "en", app_appearance: "dark" } }, expect.objectContaining({ client: expect.any(QueryClient) })));
+ });
  it("saves the selected appearance while keeping the language", async () => {
   state.read.mockResolvedValue({ app_language: "hr", app_appearance: "light" });
-  render(<QueryClientProvider client={new QueryClient()}><CustomerSettings /></QueryClientProvider>);
-  const appearance = await screen.findByRole("combobox", { name: "Izgled" });
-  fireEvent.keyDown(appearance, { key: "ArrowDown" });
-  const dark = await screen.findByRole("option", { name: "Crni" });
+  render(<QueryClientProvider client={new QueryClient()}><CustomerSettings view="appearance" /></QueryClientProvider>);
+  const dark = await screen.findByRole("radio", { name: "Tamni izgled" });
   fireEvent.click(dark);
   await waitFor(() => expect(state.read).toHaveBeenCalledWith({ data: { app_language: "hr", app_appearance: "dark" } }, expect.objectContaining({ client: expect.any(QueryClient) })));
  });

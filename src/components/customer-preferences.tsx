@@ -3,9 +3,20 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useCustomerSession } from "@/hooks/use-customer-session";
 import { readCustomerPreferences, saveCustomerPreferences } from "@/lib/customer-preferences.functions";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Link } from "@tanstack/react-router";
+import { ChevronRight, Languages, Moon, Sun, Contrast } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { cn } from "@/lib/utils";
 
 const english: Record<string, string> = {
+  "Natrag na postavke": "Back to settings",
+  "Odaberi izgled aplikacije": "Choose your app theme",
+  "Prilagodi izgled Pokupija. Zelena boja ostaje nepromijenjena.": "Customise how Pokupi looks. Green stays unchanged.",
+  "Svijetli izgled": "Light mode", "Tamni izgled": "Dark mode",
+  "Odaberi jezik aplikacije": "Choose your app language",
+  "Odaberi jezik kojim želiš koristiti Pokupi.": "Choose the language you want to use in Pokupi.",
+  "Učitavam postavke…": "Loading settings…", "Postavke nije moguće učitati.": "Unable to load settings.",
+  "Postavke nije moguće spremiti. Pokušaj ponovno.": "Unable to save settings. Please try again.",
   "Navigacija kupca": "Customer navigation",
   "Natrag na početnu": "Back to home",
   "Ponuda za": "Food in",
@@ -107,7 +118,7 @@ export function CustomerPreferencesProvider({ children }: { children: ReactNode 
   return <PreferencesContext.Provider value={{ language, appearance, t: (text) => language === "en" ? english[text] ?? text : text }}>{children}</PreferencesContext.Provider>;
 }
 
-export function CustomerSettings() {
+export function CustomerSettings({ view = "settings" }: { view?: string }) {
   const { language, appearance, t } = useCustomerPreferences();
   const queryClient = useQueryClient();
   const persist = useServerFn(saveCustomerPreferences);
@@ -115,11 +126,27 @@ export function CustomerSettings() {
   const settings = useQuery({ queryKey: ["customer-preferences"], queryFn: () => read(), retry: false, staleTime: Infinity });
   const save = useMutation({ mutationFn: persist, onSuccess: (data) => queryClient.setQueryData(["customer-preferences"], data) });
   function change(app_language: "hr" | "en", app_appearance: "light" | "dark") { save.mutate({ data: { app_language, app_appearance } }); }
-  if (settings.isPending) return <p role="status">Učitavam postavke…</p>;
-  if (settings.error) return <p role="alert">Postavke nije moguće učitati.</p>;
-  return <div className="space-y-7">
-    <div className="space-y-3"><label id="language-label" className="text-sm font-semibold">{t("Jezik")}</label><Select value={language} disabled={save.isPending} onValueChange={(value) => change(value === "en" ? "en" : "hr", appearance === "dark" ? "dark" : "light")}><SelectTrigger aria-labelledby="language-label" className="min-h-12 rounded-2xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="hr">Hrvatski</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></div>
-    <div className="space-y-3"><label id="appearance-label" className="text-sm font-semibold">{t("Izgled")}</label><Select value={appearance} disabled={save.isPending} onValueChange={(value) => change(language === "en" ? "en" : "hr", value === "dark" ? "dark" : "light")}><SelectTrigger aria-labelledby="appearance-label" className="min-h-12 rounded-2xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="light">{t("Bijeli")}</SelectItem><SelectItem value="dark">{t("Crni")}</SelectItem></SelectContent></Select><p className="text-sm text-muted-foreground">{t("Zelena boja ostaje ista u oba izgleda.")}</p></div>
-    {save.isPending && <p role="status" className="text-sm">{t("Spremam postavke…")}</p>}{save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}
+  if (settings.isPending) return <p role="status">{t("Učitavam postavke…")}</p>;
+  if (settings.error) return <p role="alert">{t("Postavke nije moguće učitati.")}</p>;
+  if (view === "settings") return <div>
+    {[{ view: "language", label: "Jezik", icon: Languages }, { view: "appearance", label: "Izgled", icon: Contrast }].map((item) => <Link key={item.view} to="/profil" search={{ view: item.view }} className="flex min-h-24 items-center gap-5 py-6 text-xl focus-visible:outline-2 focus-visible:outline-ring hover:text-primary"><item.icon className="size-6 shrink-0" /><span className="flex-1">{t(item.label)}</span><ChevronRight className="size-6 text-muted-foreground" /></Link>)}
   </div>;
+  const isAppearance = view === "appearance";
+  const options = isAppearance
+    ? [{ value: "light", label: t("Svijetli izgled"), icon: Sun }, { value: "dark", label: t("Tamni izgled"), icon: Moon }]
+    : [{ value: "hr", label: "Hrvatski", icon: Languages }, { value: "en", label: "English", icon: Languages }];
+  const current = isAppearance ? appearance : language;
+  return <section>
+    <h2 className="mt-9 text-3xl font-extrabold tracking-tight">{t(isAppearance ? "Odaberi izgled aplikacije" : "Odaberi jezik aplikacije")}</h2>
+    <p className="mb-8 mt-5 text-base leading-relaxed text-muted-foreground">{t(isAppearance ? "Prilagodi izgled Pokupija. Zelena boja ostaje nepromijenjena." : "Odaberi jezik kojim želiš koristiti Pokupi.")}</p>
+    <RadioGroup aria-label={t(isAppearance ? "Izgled" : "Jezik")} value={current} disabled={save.isPending} onValueChange={(value) => isAppearance ? change(language === "en" ? "en" : "hr", value === "dark" ? "dark" : "light") : change(value === "en" ? "en" : "hr", appearance === "dark" ? "dark" : "light")} className="gap-5">
+      {options.map((option) => <label key={option.value} className={cn("flex min-h-28 cursor-pointer items-center gap-5 rounded-2xl border-2 bg-card px-5 py-6 transition-colors sm:min-h-32", current === option.value ? "border-foreground" : "border-border", save.isPending && "cursor-wait opacity-70")}>
+        <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><option.icon className="size-8" /></span>
+        <span className="min-w-0 flex-1 text-lg font-medium">{option.label}</span>
+        <RadioGroupItem value={option.value} aria-label={option.label} className="size-6 shrink-0 shadow-none" />
+      </label>)}
+    </RadioGroup>
+    {save.isPending && <p role="status" className="mt-5 text-sm">{t("Spremam postavke…")}</p>}
+    {save.error && <p role="alert" className="mt-5 text-sm text-destructive">{t("Postavke nije moguće spremiti. Pokušaj ponovno.")}</p>}
+  </section>;
 }

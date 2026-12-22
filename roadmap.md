@@ -70,3 +70,5 @@
 - [x] Provjera očuvanja zelene boje i testovi spremanja postavki; stvarni račun nije mijenjan
 
 - [x] Dopuniti engleski prijevod Otkrij i Narudžbi te provjeriti oba jezika i detalje narudžbe
+
+- [x] Postavke kao popis te zasebni Jezik i Izgled s karticama odabira; provjera povratka i spremanja

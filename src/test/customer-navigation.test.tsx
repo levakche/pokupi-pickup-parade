@@ -35,6 +35,9 @@ describe("Customer navigation", () => {
       </CustomerSessionContext.Provider>,
     );
     expect(screen.getByRole("navigation", { name: "Navigacija kupca" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Narudžbe" })).toHaveAttribute("href", "/narudzbe");
+    expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profil");
     rerender(
       <CustomerSessionContext.Provider value={false}>
         <CustomerBottomNav active="home" />

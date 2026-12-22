@@ -9,6 +9,7 @@ import { foodPages } from "@/lib/food-categories";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CustomerAddressHeader } from "@/components/customer-address-header";
+import { CustomerBottomNav } from "@/components/customer-shell";
 import { DraggableCategory } from "@/components/draggable-category";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
@@ -194,6 +195,7 @@ export function CustomerHome() {
           </button>
         </section>
       </main>
+      <CustomerBottomNav active="home" />
     </div>
   );
 }

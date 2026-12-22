@@ -37,8 +37,9 @@ describe("Potvrda i pamćenje adrese", () => {
   });
   it("gostu potvrđuje upisani grad bez Google poziva i bez spremanja u tuđi račun", async () => {
     const onSave = setup(false);
+    expect(screen.queryByRole("button", { name: /^Spremi$/ })).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ilica 13, Zagreb" } });
-    fireEvent.click(screen.getByRole("button", { name: "Spremi" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Prikaži ponudu$/ }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith("Zagreb", "Ilica 13, Zagreb"));
     expect(mocks.suggest).not.toHaveBeenCalled();
     expect(mocks.persist).not.toHaveBeenCalled();

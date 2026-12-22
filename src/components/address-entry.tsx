@@ -69,7 +69,7 @@ export function AddressEntry({ signedIn, initialAddress, onSave }: {
     </div>}
     {selected && <p className="text-xs">Adresa odabrana. Potvrdi gumbom „Spremi”.</p>}
     {error && <p role="alert" className="text-xs">{error}</p>}
-    <Button type="submit" disabled={save.isPending || text.trim().length < 4} className={`h-12 w-full rounded-xl ${signedIn ? "" : "bg-card text-primary hover:bg-secondary"}`}>{save.isPending ? "Spremam…" : "Spremi"}</Button>
+    <Button type="submit" disabled={save.isPending || text.trim().length < 4} className={`h-12 w-full rounded-xl ${signedIn ? "" : "bg-card text-primary hover:bg-secondary"}`}>{signedIn ? (save.isPending ? "Spremam…" : "Spremi") : (save.isPending ? "Prikazujem…" : "Prikaži ponudu")}</Button>
     {signedIn ? <p className="text-center text-[10px] text-muted-foreground">Pretragu adrese omogućuje Google Maps</p> : <p className="text-center text-xs text-primary-foreground">Gosti: ponuda prema upisanom gradu, bez Google provjere. <Link to="/auth" className="underline">Prijavi se za prijedloge adresa</Link></p>}
   </form>;
 }

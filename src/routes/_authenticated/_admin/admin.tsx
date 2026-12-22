@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { AdminPortal } from "@/components/admin-portal";
+import { AdminPortal, type AdminTab } from "@/components/admin-portal";
 
 export const Route = createFileRoute("/_authenticated/_admin/admin")({
+  validateSearch: (search: Record<string, unknown>): { tab?: string } => (typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
   head: () => ({
     meta: [
       { title: "Administratorski pregled | Pokupi" },
@@ -19,5 +20,11 @@ export const Route = createFileRoute("/_authenticated/_admin/admin")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: AdminPortal,
+  component: AdminRoute,
 });
+
+function AdminRoute() {
+  const { tab } = Route.useSearch();
+  const navigate = useNavigate();
+  return <AdminPortal tab={tab ?? "pregled"} onTabChange={(next: AdminTab) => void navigate({ to: "/admin", search: { tab: next } })} />;
+}

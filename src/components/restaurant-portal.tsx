@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
   Bell,
@@ -189,7 +188,6 @@ export function RestaurantPortal({
       `Razdoblje;${period.label}`,
       "Narudžbe;180",
       "Ukupni promet;1860.00 EUR",
-      `Provizija (10%);${commission.commission.toFixed(2)} EUR`,
       `Iznos za isplatu;${commission.payout.toFixed(2)} EUR`,
       "Napomena;Privremeni obračun — stvarna isplata nije izvršena",
     ].join("\n");
@@ -204,14 +202,8 @@ export function RestaurantPortal({
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <BrandLogo />
+          <BrandLogo uploadedMark />
           <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="hidden text-sm font-semibold text-muted-foreground hover:text-foreground sm:block"
-            >
-              Pogledaj kao kupac
-            </Link>
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground">
               PM
             </div>
@@ -806,10 +798,6 @@ function PayoutsPanel({
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Ukupni promet</dt>
               <dd className="font-bold">1.860,00 €</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">Provizija (10 %)</dt>
-              <dd className="font-bold">{formatPrice(commission.commission)}</dd>
             </div>
             <div className="flex justify-between gap-3 border-t border-border pt-3 text-base">
               <dt className="font-bold">Za isplatu</dt>

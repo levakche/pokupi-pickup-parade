@@ -68,3 +68,5 @@
 
 - [x] Postavke jezika hrvatski/engleski i bijelog/crnog izgleda spremljene u korisničkom računu
 - [x] Provjera očuvanja zelene boje i testovi spremanja postavki; stvarni račun nije mijenjan
+
+- [x] Dopuniti engleski prijevod Otkrij i Narudžbi te provjeriti oba jezika i detalje narudžbe

@@ -48,3 +48,6 @@
 - [x] Donji pravni banner i tri klikabilne stranice s jasno označenim nacrtima
 - [ ] Konačni pravni tekstovi — čeka dokumente vlasnika
 - [x] Provjera proširivanja prijave i svih poveznica na mobitelu i računalu
+
+- [x] Impressum s dostavljenim podacima, poveznica s prijave i provjera prikaza
+- [ ] Dopuna Impressuma — čeka puni pravni naziv, OIB, registarske brojeve i dostupan kontakt vlasnika

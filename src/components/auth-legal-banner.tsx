@@ -18,6 +18,11 @@ export function AuthLegalBanner() {
         </Link>
         .
       </p>
+      <p className="mt-2 text-center text-xs leading-6 text-muted-foreground">
+        <Link to="/impressum" className="font-medium underline underline-offset-4">
+          Impressum
+        </Link>
+      </p>
     </footer>
   );
 }

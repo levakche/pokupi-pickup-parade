@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 const english: Record<string, string> = {
   "Plaćanja": "Payments",
   "Načini plaćanja": "Payment methods",
-  "Stvarna plaćanja još nisu uključena.": "Real payments are not enabled yet.",
-  "Pokupi je trenutačno u probnoj verziji. Kartice se ne dodaju ni spremaju, a probne narudžbe ne naplaćuju se.": "Pokupi is currently a demo. Cards cannot be added or stored, and demo orders are not charged.",
+  "Naplata narudžbi još nije uključena.": "Order checkout is not enabled yet.",
+  "Usluga plaćanja je povezana. Plaćanje narudžbi i upravljanje karticama još se pripremaju; probne narudžbe zasad se ne naplaćuju.": "The payment service is connected. Order checkout and card management are still being prepared; demo orders are not charged yet.",
   "Pogledaj povijest narudžbi": "View order history",
   "Doručak": "Breakfast",
   "Kategorije hrane": "Food categories",
@@ -216,7 +216,7 @@ export function CustomerSettings({ view = "settings" }: { view?: string }) {
   if (view === "settings") return <div>
     {[{ view: "language", label: "Jezik", icon: Languages }, { view: "appearance", label: "Izgled", icon: Contrast }, { view: "payments", label: "Plaćanja", icon: CreditCard }].map((item) => <Link key={item.view} to="/profil" search={{ view: item.view }} className="flex min-h-24 items-center gap-5 py-6 text-xl focus-visible:outline-2 focus-visible:outline-ring hover:text-primary"><item.icon className="size-6 shrink-0" /><span className="flex-1">{t(item.label)}</span><ChevronRight className="size-6 text-muted-foreground" /></Link>)}
   </div>;
-  if (view === "payments") return <section className="space-y-5 py-5"><CreditCard aria-hidden="true" className="size-12 text-primary" /><h2 className="text-2xl font-extrabold">{t("Načini plaćanja")}</h2><p className="font-semibold">{t("Stvarna plaćanja još nisu uključena.")}</p><p className="text-sm leading-relaxed text-muted-foreground">{t("Pokupi je trenutačno u probnoj verziji. Kartice se ne dodaju ni spremaju, a probne narudžbe ne naplaćuju se.")}</p><Link to="/narudzbe" search={{ tab: "history" }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">{t("Pogledaj povijest narudžbi")}</Link></section>;
+  if (view === "payments") return <section className="space-y-5 py-5"><CreditCard aria-hidden="true" className="size-12 text-primary" /><h2 className="text-2xl font-extrabold">{t("Načini plaćanja")}</h2><p className="font-semibold">{t("Naplata narudžbi još nije uključena.")}</p><p className="text-sm leading-relaxed text-muted-foreground">{t("Usluga plaćanja je povezana. Plaćanje narudžbi i upravljanje karticama još se pripremaju; probne narudžbe zasad se ne naplaćuju.")}</p><Link to="/narudzbe" search={{ tab: "history" }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">{t("Pogledaj povijest narudžbi")}</Link></section>;
   const isAppearance = view === "appearance";
   const options = isAppearance
     ? [{ value: "light", label: t("Svijetli izgled"), icon: Sun }, { value: "dark", label: t("Tamni izgled"), icon: Moon }]

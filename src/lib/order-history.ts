@@ -20,7 +20,7 @@ export const demoPastOrders: PastOrder[] = [
   },
   {
     id: "PK-2382", restaurantId: "pizzeria-mondo", restaurant: "Pizzeria Mondo",
-    date: "10. prosinca 2026. · 18:30", payment: "Gotovina u restoranu (probni primjer)",
+    date: "10. prosinca 2026. · 18:30", payment: "Apple Pay (probni primjer)",
     items: [{ name: "Margherita", quantity: 1, priceCents: 950 }, { name: "Tiramisu", quantity: 1, priceCents: 480 }],
     fees: [{ label: "Naknada za uslugu", cents: 0 }], fulfillment: { type: "pickup" },
   },

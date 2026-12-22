@@ -8,6 +8,7 @@ import { CreditCard, ChevronRight, Languages, Moon, Sun, Contrast } from "lucide
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { DemoPayment } from "@/components/demo-payment";
+import { PaymentMethods } from "@/components/payment-methods";
 
 const english: Record<string, string> = {
   "Plaćanja": "Payments",
@@ -172,7 +173,8 @@ const english: Record<string, string> = {
   "Naknada za dostavu": "Delivery fee",
   "Naknada za uslugu": "Service fee",
   "Kartica (probni primjer)": "Card (demo example)",
-  "Gotovina u restoranu (probni primjer)": "Cash at restaurant (demo example)",
+  "Apple Pay (probni primjer)": "Apple Pay (demo example)",
+  "Dodaj novu karticu": "Add new card", "Testno plaćanje": "Test payment", "Natrag na plaćanja": "Back to payments",
   "12. prosinca 2026. · 12:40": "12 December 2026 · 12:40",
   "10. prosinca 2026. · 18:30": "10 December 2026 · 18:30",
   "Profil": "Profile", "Račun": "Account", "Početna": "Home", "Otkrij": "Discover", "Narudžbe": "Orders",
@@ -217,7 +219,8 @@ export function CustomerSettings({ view = "settings" }: { view?: string }) {
   if (view === "settings") return <div>
     {[{ view: "language", label: "Jezik", icon: Languages }, { view: "appearance", label: "Izgled", icon: Contrast }, { view: "payments", label: "Plaćanja", icon: CreditCard }].map((item) => <Link key={item.view} to="/profil" search={{ view: item.view }} className="flex min-h-24 items-center gap-5 py-6 text-xl focus-visible:outline-2 focus-visible:outline-ring hover:text-primary"><item.icon className="size-6 shrink-0" /><span className="flex-1">{t(item.label)}</span><ChevronRight className="size-6 text-muted-foreground" /></Link>)}
   </div>;
-  if (view === "payments") return <DemoPayment language={language} />;
+  if (view === "payments" || view === "payment-card") return <PaymentMethods view={view} language={language} />;
+  if (view === "payment-test") return <DemoPayment language={language} />;
   const isAppearance = view === "appearance";
   const options = isAppearance
     ? [{ value: "light", label: t("Svijetli izgled"), icon: Sun }, { value: "dark", label: t("Tamni izgled"), icon: Moon }]

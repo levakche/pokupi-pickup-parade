@@ -35,3 +35,5 @@ use the editor.
 - Address-book saves and selection update the profile’s active address atomically through security-invoker database functions; all address reads and writes stay owner-scoped.
 
 - Demo checkout always uses sandbox Stripe on the server and requires a test publishable token on the client; never accept caller-supplied environment or amounts, and never fulfill demo payments as real orders.
+
+- Saved cards use provider-hosted card fields with SetupIntents; the server derives the payment environment from the build token and checks ownership via userId metadata, so card data never touches app code and callers cannot pick environment or another user's card.

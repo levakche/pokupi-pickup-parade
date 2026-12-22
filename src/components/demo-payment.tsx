@@ -42,6 +42,6 @@ export function DemoPayment({ language }: { language: string }) {
       {(start.isPending || confirm.isPending) && <p role="status">{en ? 'Please wait…' : 'Pričekaj…'}</p>}
     </>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error.message}</p>}
-    <p className="text-sm text-muted-foreground">{en ? 'Live order checkout and saved-card management are not enabled yet.' : 'Stvarno plaćanje narudžbi i upravljanje spremljenim karticama još nisu uključeni.'}</p>
+    <p className="text-sm text-muted-foreground">{en ? 'Live order checkout is not enabled yet.' : 'Stvarno plaćanje narudžbi još nije uključeno.'}</p>
   </section>;
 }

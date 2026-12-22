@@ -86,3 +86,6 @@
 - [ ] Povezati stvarno plaćanje i sigurno upravljanje karticama — usluga povezana; čeka stvarnu ponudu za naplatu uživo; probna ponuda odobrena samo za testiranje
 
 - [x] Testno plaćanje probne Margherite u Plaćanjima, provjera statusa i blokada stvarne naplate
+
+- [x] Plaćanja prema referenci: spremanje i uklanjanje kartica, Apple Pay kao način plaćanja, bez gotovine i bez naziva Stripe
+- [ ] Naplata narudžbe spremljenom karticom ili Apple Payem — čeka stvarnu ponudu; Apple Pay traži i potvrdu domene

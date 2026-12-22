@@ -46,7 +46,8 @@
 
 - [x] Novi raspored prijave s „Više opcija” i očuvanjem postojećih načina prijave
 - [x] Donji pravni banner i tri klikabilne stranice s jasno označenim nacrtima
-- [ ] Pravna provjera i dopuna punog pravnog naziva, OIB-a, kontakta, rokova i uvjeta prije stvarnog poslovanja — čeka vlasnika
+- [ ] Pravna provjera i potvrda rokova, pravnih osnova i uvjeta stvarnih narudžbi prije stvarnog poslovanja — čeka vlasnika
 - [x] Provjera proširivanja prijave i svih poveznica na mobitelu i računalu
 
 - [x] Sastaviti tri pravna teksta iz dostavljenih podataka i funkcija aplikacije, ukloniti zaseban Impressum i provjeriti poveznice
+- [x] Dopuniti sve tri pravne stranice punim nazivom obrta, OIB-om i kontaktnom e-adresom vlasnika

@@ -8,7 +8,7 @@ const content = {
     sections: [
       {
         title: "Pružatelj i područje primjene",
-        text: "Pokupi vodi Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska. Vlasnik, direktor i odgovorna osoba je Vlatko Levak. Prema podacima pružatelja, subjekt je upisan u sudski registar Trgovačkog suda u Zagrebu. Ovi uvjeti odnose se na korištenje Pokupija; zasebne usluge izrade web stranica, aplikacija, digitalnog marketinga i savjetovanja uređuju se pojedinačnim ponudama i ugovorima.",
+        text: "Pokupi vodi Fluent Media Studio, obrt za digitalne usluge, OIB: 35045493332, Zavrtnica 17, 10 000 Zagreb, Hrvatska. Vlasnik i odgovorna osoba je Vlatko Levak. Ovi uvjeti odnose se na korištenje Pokupija; zasebne usluge izrade web stranica, aplikacija, digitalnog marketinga i savjetovanja uređuju se pojedinačnim ponudama i ugovorima.",
       },
       {
         title: "Što omogućuje Pokupi",
@@ -28,7 +28,7 @@ const content = {
       },
       {
         title: "Sadržaj i dostupnost",
-        text: "Za sadržaj platforme odgovoran je Fluent Media Studio. Nastojimo održavati podatke točnima i ažurnima, ali moguća su odstupanja i privremena nedostupnost. Posebno provjerite oznake probne ponude. Ova odredba ne isključuje odgovornost koja se prema važećem pravu ne smije isključiti niti ograničava obvezna prava potrošača.",
+        text: "Za sadržaj platforme odgovoran je Fluent Media Studio, obrt za digitalne usluge. Nastojimo održavati podatke točnima i ažurnima, ali moguća su odstupanja i privremena nedostupnost. Posebno provjerite oznake probne ponude. Ova odredba ne isključuje odgovornost koja se prema važećem pravu ne smije isključiti niti ograničava obvezna prava potrošača.",
       },
       {
         title: "Mjerodavno pravo i sporovi",
@@ -36,7 +36,7 @@ const content = {
       },
       {
         title: "Kontakt i izmjene",
-        text: "Adresa pružatelja je Zavrtnica 17, 10 000 Zagreb, Hrvatska. Kontakt obrazac spomenut u podacima pružatelja još nije dostupan u Pokupiju; izravni kontakt za pitanja i prigovore potrebno je dopuniti. Izmjene uvjeta objavljuju se na ovoj stranici, a prije stvarnog poslovanja tekst treba dopuniti i pravno provjeriti.",
+        text: "Adresa pružatelja je Zavrtnica 17, 10 000 Zagreb, Hrvatska. Za pitanja i prigovore koristite e-adresu navedenu u odjeljku Kontakt. Izmjene uvjeta objavljuju se na ovoj stranici, a prije stvarnog poslovanja tekst treba dopuniti i pravno provjeriti.",
       },
     ],
   },
@@ -45,7 +45,7 @@ const content = {
     sections: [
       {
         title: "Tko je odgovoran za podatke",
-        text: "Pružatelj Pokupija je Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska, a odgovorna osoba Vlatko Levak. Ova pravila opisuju obradu podataka u trenutačnoj verziji aplikacije. Puni pravni naziv, OIB i izravni kontakt za pitanja o osobnim podacima potrebno je dopuniti.",
+        text: "Pružatelj Pokupija i voditelj obrade je Fluent Media Studio, obrt za digitalne usluge, OIB: 35045493332, Zavrtnica 17, 10 000 Zagreb, Hrvatska, a odgovorna osoba Vlatko Levak. Ova pravila opisuju obradu podataka u trenutačnoj verziji aplikacije. Za pitanja o osobnim podacima koristite e-adresu navedenu u odjeljku Kontakt.",
       },
       {
         title: "Podaci računa i svrha obrade",
@@ -65,7 +65,7 @@ const content = {
       },
       {
         title: "Vaša prava",
-        text: "Prema primjenjivim pravilima zaštite osobnih podataka možete zatražiti pristup i ispravak podataka te, kada su ispunjeni uvjeti, brisanje, ograničenje obrade, prenosivost ili uložiti prigovor. Ako se obrada temelji na privoli, možete je povući bez utjecaja na zakonitost prethodne obrade. Možete se obratiti Agenciji za zaštitu osobnih podataka (AZOP). Izravni kanal za zahtjeve pružatelju još treba dopuniti; adresa pružatelja navedena je na početku.",
+        text: "Prema primjenjivim pravilima zaštite osobnih podataka možete zatražiti pristup i ispravak podataka te, kada su ispunjeni uvjeti, brisanje, ograničenje obrade, prenosivost ili uložiti prigovor. Ako se obrada temelji na privoli, možete je povući bez utjecaja na zakonitost prethodne obrade. Možete se obratiti Agenciji za zaštitu osobnih podataka (AZOP). Zahtjeve pružatelju šaljite na e-adresu navedenu u odjeljku Kontakt ili na adresu pružatelja navedenu na početku.",
       },
       {
         title: "Izmjene pravila",
@@ -78,7 +78,7 @@ const content = {
     sections: [
       {
         title: "Pružatelj i svrha",
-        text: "Ova pravila odnose se na Pokupi, koji vodi Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska, s odgovornom osobom Vlatkom Levakom. Objašnjavaju kolačiće hostinga, pohranu sesije i statistiku posjeta.",
+        text: "Ova pravila odnose se na Pokupi, koji vodi Fluent Media Studio, obrt za digitalne usluge, OIB: 35045493332, Zavrtnica 17, 10 000 Zagreb, Hrvatska, s odgovornom osobom Vlatkom Levakom. Objašnjavaju kolačiće hostinga, pohranu sesije i statistiku posjeta. Za pitanja koristite e-adresu navedenu u odjeljku Kontakt.",
       },
       {
         title: "Kolačići i lokalna pohrana",
@@ -122,8 +122,8 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{page.title}</h1>
         <aside className="my-7 rounded-2xl border border-border bg-secondary p-5 text-sm leading-6">
           <strong>Za trenutačnu probnu verziju Pokupija.</strong> Tekst je sastavljen iz podataka
-          pružatelja i funkcija aplikacije. Prije stvarnog poslovanja treba dopuniti pravni naziv,
-          OIB, izravni kontakt i nepotvrđene uvjete te provesti pravnu provjeru.
+          pružatelja i funkcija aplikacije. Prije stvarnog poslovanja treba potvrditi rokove
+          čuvanja, pravne osnove i uvjete stvarnih narudžbi te provesti pravnu provjeru.
         </aside>
         <div className="space-y-8">
           {page.sections.map((section) => (
@@ -133,6 +133,19 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
             </section>
           ))}
         </div>
+        <section className="mt-8">
+          <h2 className="text-xl font-bold">Kontakt</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">
+            Za pitanja, prigovore i zahtjeve vezane uz osobne podatke pišite na{" "}
+            <a
+              href="mailto:info@fluentmedia.net"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              info@fluentmedia.net
+            </a>
+            .
+          </p>
+        </section>
         {(kind === "privacy" || kind === "cookies") && (
           <div className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground">
             <section>

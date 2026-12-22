@@ -50,6 +50,13 @@
       "when": 1797950157327,
       "tag": "0006_customer_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797950879105,
+      "tag": "0007_partner_applications",
+      "breakpoints": true
     }
   ]
 }

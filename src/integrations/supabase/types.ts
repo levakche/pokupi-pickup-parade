@@ -143,6 +143,40 @@ export type Database = {
           },
         ]
       }
+      partner_applications: {
+        Row: {
+          company_iban: string
+          company_oib: string
+          created_at: string
+          headquarters_address: string
+          id: string
+          monthly_orders: number
+          owner_name: string
+          restaurant_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_iban: string
+          company_oib: string
+          created_at?: string
+          headquarters_address: string
+          id?: string
+          monthly_orders: number
+          owner_name: string
+          restaurant_name: string
+        }
+        Update: {
+          company_iban?: string
+          company_oib?: string
+          created_at?: string
+          headquarters_address?: string
+          id?: string
+          monthly_orders?: number
+          owner_name?: string
+          restaurant_name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active_address_id: string | null

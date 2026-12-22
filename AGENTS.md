@@ -41,3 +41,5 @@ use the editor.
 - The cart is a tab-session context that stores only restaurant, dish and add-on ids; amounts are always recomputed from the menu, so stored browser data can never set a price.
 
 - Customer orders are written only by an authenticated server function with menu-derived amounts (customers have read-only access to their own rows); demo orders are flagged and never feed restaurant or commission data.
+
+- Public forms (e.g. /partnership) submit to their own server function that validates with a shared zod schema, stores the row with server credentials (no anon table access; admins read via RLS) and then emails the project owner; guest-only pages redirect signed-in visitors client-side.

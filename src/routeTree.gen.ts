@@ -17,6 +17,7 @@ import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as KosaricaRouteImport } from './routes/kosarica'
 import { Route as NaplataRouteImport } from './routes/naplata'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
+import { Route as PartnershipRouteImport } from './routes/partnership'
 import { Route as PravilaKolacicaRouteImport } from './routes/pravila-kolacica'
 import { Route as PravilaPrivatnostiRouteImport } from './routes/pravila-privatnosti'
 import { Route as PrijavaRouteImport } from './routes/prijava'
@@ -67,6 +68,11 @@ const NaplataRoute = NaplataRouteImport.update({
 const NarudzbeRoute = NarudzbeRouteImport.update({
   id: '/narudzbe',
   path: '/narudzbe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnershipRoute = PartnershipRouteImport.update({
+  id: '/partnership',
+  path: '/partnership',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PravilaKolacicaRoute = PravilaKolacicaRouteImport.update({
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/kosarica': typeof KosaricaRoute
   '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/partnership': typeof PartnershipRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/kosarica': typeof KosaricaRoute
   '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/partnership': typeof PartnershipRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/kosarica': typeof KosaricaRoute
   '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/partnership': typeof PartnershipRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/kosarica'
     | '/naplata'
     | '/narudzbe'
+    | '/partnership'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
     | '/prijava'
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/kosarica'
     | '/naplata'
     | '/narudzbe'
+    | '/partnership'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
     | '/prijava'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/kosarica'
     | '/naplata'
     | '/narudzbe'
+    | '/partnership'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
     | '/prijava'
@@ -266,6 +278,7 @@ export interface RootRouteChildren {
   KosaricaRoute: typeof KosaricaRoute
   NaplataRoute: typeof NaplataRoute
   NarudzbeRoute: typeof NarudzbeRoute
+  PartnershipRoute: typeof PartnershipRoute
   PravilaKolacicaRoute: typeof PravilaKolacicaRoute
   PravilaPrivatnostiRoute: typeof PravilaPrivatnostiRoute
   PrijavaRoute: typeof PrijavaRoute
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/narudzbe'
       fullPath: '/narudzbe'
       preLoaderRoute: typeof NarudzbeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partnership': {
+      id: '/partnership'
+      path: '/partnership'
+      fullPath: '/partnership'
+      preLoaderRoute: typeof PartnershipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pravila-kolacica': {
@@ -457,6 +477,7 @@ const rootRouteChildren: RootRouteChildren = {
   KosaricaRoute: KosaricaRoute,
   NaplataRoute: NaplataRoute,
   NarudzbeRoute: NarudzbeRoute,
+  PartnershipRoute: PartnershipRoute,
   PravilaKolacicaRoute: PravilaKolacicaRoute,
   PravilaPrivatnostiRoute: PravilaPrivatnostiRoute,
   PrijavaRoute: PrijavaRoute,

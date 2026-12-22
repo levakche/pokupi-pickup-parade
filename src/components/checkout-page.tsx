@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { loadStripe } from "@stripe/stripe-js";
+import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +18,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/use-cart";
 import { useCustomerAddress } from "@/hooks/use-customer-address";
 import { useCustomerSession } from "@/hooks/use-customer-session";
-import { orderTotals, productCountLabel, type OrderMode } from "@/lib/cart";
+import { orderTotals, productCountLabel, type Cart, type OrderMode } from "@/lib/cart";
+import { createCartTestPayment } from "@/lib/cart-payments.functions";
+import { verifyDemoPayment } from "@/lib/demo-payments.functions";
+import { publicPaymentError } from "@/lib/payment-methods";
 import { formatPrice } from "@/lib/demo-data";
 import { cardExpiry } from "@/lib/payment-methods";
 import { listPaymentMethods } from "@/lib/payment-methods.functions";
@@ -30,7 +36,7 @@ export function CheckoutPage() {
   const { t, language } = useCustomerPreferences();
   const router = useRouter();
   const signedIn = useCustomerSession();
-  const { details, ready, clear } = useCart();
+  const { cart, details, ready, clear } = useCart();
   const { address } = useCustomerAddress();
   const goBack = useGoBack(() => void router.navigate({ to: "/kosarica", replace: true }));
   const [mode, setMode] = useState<OrderMode>("pickup");
@@ -168,7 +174,7 @@ export function CheckoutPage() {
         </div>
       </div>
 
-      <PaymentSheet open={paying} onOpenChange={setPaying} total={total} onConfirm={(payment) => {
+      <PaymentSheet open={paying} onOpenChange={setPaying} total={total} cart={cart} mode={totals.mode} onConfirm={(payment) => {
         setConfirmation({ restaurant: restaurant.name, mode: totals.mode, payment, total });
         setPaying(false);
         clear();
@@ -178,8 +184,34 @@ export function CheckoutPage() {
   );
 }
 
-function PaymentSheet({ open, onOpenChange, total, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; total: string; onConfirm: (payment: string) => void }) {
-  const { t } = useCustomerPreferences();
+const paymentToken: string | undefined = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"];
+
+// Apple's payment window exists only in Safari on an Apple device with a card in Wallet.
+function applePayReady() {
+  const session = (window as { ApplePaySession?: { canMakePayments?: () => boolean } }).ApplePaySession;
+  try { return Boolean(session?.canMakePayments?.()); } catch { return false; }
+}
+
+function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; total: string; cart: Cart; mode: OrderMode; onConfirm: (payment: string) => void }) {
+  const { t, language } = useCustomerPreferences();
+  const createPayment = useServerFn(createCartTestPayment);
+  const verifyPayment = useServerFn(verifyDemoPayment);
+  const [checkout, setCheckout] = useState<{ clientSecret: string; sessionId: string; stripe: ReturnType<typeof loadStripe> } | null>(null);
+  const applePay = useMutation({ mutationFn: async () => {
+    if (!paymentToken?.startsWith("pk_test_")) throw new Error(t("Plaćanje Apple Payem uključit će se sa stvarnom ponudom restorana."));
+    if (!applePayReady()) throw new Error(t("Apple Pay se otvara samo u Safariju na iPhoneu, iPadu ili Macu s karticom u Walletu. Otvori pregled u zasebnoj kartici Safarija i pokušaj ponovno."));
+    const result = await createPayment({ data: { requestId: crypto.randomUUID(), language: language === "en" ? "en" : "hr", mode, cart } });
+    if ("error" in result) throw new Error(publicPaymentError(result.error));
+    setCheckout({ ...result, stripe: loadStripe(paymentToken) });
+  } });
+  const verify = useMutation({ mutationFn: async (sessionId: string) => {
+    const result = await verifyPayment({ data: { sessionId } });
+    if ("error" in result) throw new Error(publicPaymentError(result.error));
+    if (!result.paid) throw new Error(t("Plaćanje još nije potvrđeno. Provjeri ponovno."));
+    setCheckout(null);
+    onConfirm("Apple Pay");
+  } });
+  const close = (next: boolean) => { if (!next) { setCheckout(null); applePay.reset(); verify.reset(); } onOpenChange(next); };
   const list = useServerFn(listPaymentMethods);
   const [choice, setChoice] = useState("");
   const methods = useQuery({ queryKey: ["payment-methods"], enabled: open, staleTime: 60_000, retry: false, queryFn: async () => {
@@ -204,10 +236,18 @@ function PaymentSheet({ open, onOpenChange, total, onConfirm }: { open: boolean;
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={close}>
       <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-3xl overflow-y-auto rounded-t-3xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <SheetTitle className="pr-12 font-display text-3xl font-bold">{t("Odaberi način plaćanja")}</SheetTitle>
         <SheetDescription className="sr-only">{t("Odaberi karticu ili Apple Pay za ovu narudžbu.")}</SheetDescription>
+        {checkout ? (
+          <div className="mt-4 space-y-4">
+            <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t("Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje.")}</p>
+            <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate(checkout.sessionId) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
+            <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate(checkout.sessionId)}>{t("Provjeri status plaćanja")}</Button>
+            {verify.error && <p role="alert" className="text-sm text-destructive">{verify.error.message}</p>}
+          </div>
+        ) : (<>
         {methods.isPending ? (
           <p role="status" className="py-8 text-muted-foreground">{t("Učitavam načine plaćanja…")}</p>
         ) : methods.error ? (
@@ -223,8 +263,11 @@ function PaymentSheet({ open, onOpenChange, total, onConfirm }: { open: boolean;
           <span className="text-lg font-medium">{t("Dodaj novu karticu")}</span>
           <ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" />
         </Link>
-        <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t("Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
-        <button type="button" disabled={!paymentLabel} onClick={() => onConfirm(paymentLabel)} className={`${cartActionClass} mt-4 w-full`}>{t("Potvrdi probnu narudžbu")} · {total}</button>
+        <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(selected === APPLE_PAY ? "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje." : "Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
+        <button type="button" disabled={!paymentLabel || applePay.isPending} onClick={() => (selected === APPLE_PAY ? applePay.mutate() : onConfirm(paymentLabel))} className={`${cartActionClass} mt-4 w-full`}>{applePay.isPending ? t("Otvaram plaćanje…") : selected === APPLE_PAY ? `${t("Plati Apple Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
+        {applePay.error && <p role="alert" className="mt-3 text-sm text-destructive">{applePay.error.message}</p>}
+
+        </>)}
       </SheetContent>
     </Sheet>
   );

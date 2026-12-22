@@ -92,3 +92,6 @@
 
 - [x] Traka košarice na dnu jelovnika, stranice Košarica i Naplata te odabir načina plaćanja prema referencama; provjera na mobitelu
 - [ ] Karta adrese na Naplati i „Pošalji kao poklon” sa slika — nisu dodani; čekaju potvrdu vlasnika
+
+- [x] Apple Pay na Naplati: testno plaćanje iznosa košarice u pregledu, poruka na uređajima bez Apple Paya
+- [ ] Potvrda da se Appleov prozor otvara na iPhoneu u Safariju — čeka provjeru vlasnika; agentov preglednik nema Apple Pay

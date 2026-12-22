@@ -232,6 +232,14 @@ const english: Record<string, string> = {
   "Restoran": "Restaurant",
   "Odabrani način plaćanja": "Selected payment method",
   "Ukloni": "Remove",
+  "Plaćanje Apple Payem uključit će se sa stvarnom ponudom restorana.": "Apple Pay payments will be enabled together with the real restaurant menus.",
+  "Apple Pay se otvara samo u Safariju na iPhoneu, iPadu ili Macu s karticom u Walletu. Otvori pregled u zasebnoj kartici Safarija i pokušaj ponovno.": "Apple Pay only opens in Safari on an iPhone, iPad or Mac with a card in Wallet. Open the preview in its own Safari tab and try again.",
+  "Plaćanje još nije potvrđeno. Provjeri ponovno.": "Payment is not confirmed yet. Check again.",
+  "Otvaram plaćanje…": "Opening checkout…",
+  "Plati Apple Payem": "Pay with Apple Pay",
+  "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje.": "Test mode: Apple Pay opens Apple's real payment window, but no money is charged.",
+  "Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje.": "Test payment: tap the Apple Pay button at the top of the form. No money is charged.",
+  "Provjeri status plaćanja": "Check payment status",
 };
 const PreferencesContext = createContext({ language: "hr", appearance: "light", t: (text: string) => text });
 export const useCustomerPreferences = () => useContext(PreferencesContext);

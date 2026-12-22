@@ -1,6 +1,4 @@
-import { isPeriodClosed, payoutSummary, periodEnd, periodLabel } from "./payouts";
-
-export type PayoutExport = { restaurant: string; address: string; period: string; orders: number; grossCents: number; paidAt: string | null };
+import { periodEnd } from "./payouts";
 
 // Both halves of the running month plus every period already recorded for the restaurant, newest first.
 export function exportPeriods(current: string, recorded: string[]) {
@@ -8,21 +6,13 @@ export function exportPeriods(current: string, recorded: string[]) {
   return [...new Set([`${month}01`, `${month}16`, ...recorded])].sort().reverse();
 }
 
-// Rows of the Excel sheet for one restaurant and one payout period; amounts are numbers in euros.
-export function payoutSheetRows(row: PayoutExport, now: Date): [string, string | number][] {
-  const closed = isPeriodClosed(row.period, now);
-  const summary = payoutSummary(row.grossCents, row.orders, closed);
+// The Excel sheet for one restaurant and one period: per order only its code and the amount left after commission, in euros.
+export function payoutSheetRows(orders: { code: string; subtotalCents: number }[], rate: number): [string, string | number][] {
+  const net = orders.map((order) => order.subtotalCents - Math.round(order.subtotalCents * rate));
   return [
-    ["Restoran", row.restaurant],
-    ["Adresa", row.address],
-    ["Razdoblje", periodLabel(row.period)],
-    ["Stanje razdoblja", closed ? "Zatvoreno" : "U tijeku (provizija je privremena)"],
-    ["Broj narudžbi", row.orders],
-    ["Ukupan promet (€)", row.grossCents / 100],
-    ["Stopa provizije (%)", Math.round(summary.rate * 100)],
-    ["Provizija (€)", summary.commissionCents / 100],
-    ["Za isplatu (€)", summary.payoutCents / 100],
-    ["Status isplate", row.paidAt ? "Isplaćeno" : "Na čekanju"],
+    ["Kod narudžbe", "Iznos za isplatu (€)"],
+    ...orders.map((order, index): [string, number] => [order.code, (net[index] ?? 0) / 100]),
+    ["Ukupno", net.reduce((sum, cents) => sum + cents, 0) / 100],
   ];
 }
 

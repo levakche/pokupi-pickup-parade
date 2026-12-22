@@ -17,7 +17,7 @@ import { DISCOUNT_THRESHOLD } from "@/lib/commission";
 import { formatPrice, getRestaurant } from "@/lib/demo-data";
 import { downloadBlob } from "@/lib/download";
 import { exportPeriods, payoutFileName, payoutSheetRows } from "@/lib/payout-export";
-import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodLabel } from "@/lib/payouts";
+import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodEnd, periodLabel } from "@/lib/payouts";
 
 export type AdminTab = "pregled" | "restorani" | "isplate" | "prijave";
 export type AdminSearch = { tab: AdminTab; restoran?: string; razdoblje?: string };
@@ -77,9 +77,14 @@ const saveFailed = () => toast.error("Spremanje nije uspjelo. Pokušajte ponovno
 
 async function downloadPayoutSheet(row: PayoutRow) {
   try {
+    const { data, error } = await supabase.rpc("admin_period_orders", { p_restaurant_id: row.restaurant.id, p_period_start: row.period, p_period_end: periodEnd(row.period) });
+    if (error) throw new Error("orders unavailable");
+    if (data.length === 0) { toast.info("U tom razdoblju restoran nema naplaćenih narudžbi."); return; }
+    const { rate } = payoutSummary(row.grossCents, row.orders, isPeriodClosed(row.period, new Date()));
+    const rows = payoutSheetRows(data.map((order) => ({ code: order.code, subtotalCents: order.subtotal_cents })), rate);
     const { default: writeXlsxFile } = await import("write-excel-file/browser");
-    const rows = payoutSheetRows({ restaurant: row.restaurant.name, address: row.restaurant.address, period: row.period, orders: row.orders, grossCents: row.grossCents, paidAt: row.paidAt }, new Date());
-    const blob = await writeXlsxFile(rows.map(([label, value]) => [{ value: label, fontWeight: "bold" as const }, typeof value === "number" ? { value, type: Number, align: "right" as const } : { value }]), { columns: [{ width: 26 }, { width: 38 }], sheet: "Isplata" }).toBlob();
+    const bold = (index: number) => (index === 0 || index === rows.length - 1 ? { fontWeight: "bold" as const } : {});
+    const blob = await writeXlsxFile(rows.map(([label, value], index) => [{ value: label, ...bold(index) }, typeof value === "number" ? { value, type: Number, format: "0.00", ...bold(index) } : { value, align: "right" as const, ...bold(index) }]), { columns: [{ width: 22 }, { width: 24 }], sheet: "Narudžbe" }).toBlob();
     downloadBlob(blob, payoutFileName(row.restaurant.id, row.period));
     toast.success("Excel tablica je preuzeta");
   } catch {
@@ -218,7 +223,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
       <Dialog open={exporting !== null} onOpenChange={(open) => { if (!open) setExporting(null); }}>
         {exporting && data.ready && (
           <DialogContent>
-            <DialogHeader><DialogTitle>{exporting.name}</DialogTitle><DialogDescription>Excel tablica za svako obračunsko razdoblje: broj narudžbi, promet, provizija i iznos za isplatu.</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>{exporting.name}</DialogTitle><DialogDescription>Excel tablica za svako obračunsko razdoblje: kod svake narudžbe i iznos nakon oduzete provizije.</DialogDescription></DialogHeader>
             <ul className="grid max-h-[60vh] gap-2 overflow-y-auto">
               {exportPeriods(data.current, data.recordedFor(exporting.id)).map((period) => {
                 const row = data.payoutFor(exporting, period);

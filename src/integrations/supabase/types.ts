@@ -315,6 +315,17 @@ export type Database = {
           name: string
         }[]
       }
+      admin_period_orders: {
+        Args: {
+          p_period_end: string
+          p_period_start: string
+          p_restaurant_id: string
+        }
+        Returns: {
+          code: string
+          subtotal_cents: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

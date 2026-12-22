@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 
 const english: Record<string, string> = {
+  "Nazad": "Back",
   "Najtraženije": "Most in demand",
   "Otkrij restorane dostupne u svom gradu.": "Discover restaurants available in your city.",
   "Na Pokupiju": "On Pokupi",

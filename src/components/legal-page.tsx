@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
+import { useCustomerPreferences } from "@/components/customer-preferences";
 import { ArrowLeft } from "lucide-react";
 import { AuthLegalBanner } from "@/components/auth-legal-banner";
 
@@ -106,16 +107,22 @@ const content = {
 
 export function LegalPage({ kind }: { kind: keyof typeof content }) {
   const page = content[kind];
+  const router = useRouter();
+  const { t } = useCustomerPreferences();
   return (
     <div className="pokupi-auth flex min-h-svh flex-col bg-background text-foreground">
       <header className="mx-auto w-full max-w-3xl px-6 py-6">
-        <Link
-          to="/auth"
+        <button
+          type="button"
+          onClick={() => {
+            if (router.history.canGoBack()) router.history.back();
+            else void router.navigate({ to: "/", replace: true });
+          }}
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
         >
           <ArrowLeft className="size-4" />
-          Povratak na prijavu
-        </Link>
+          {t("Nazad")}
+        </button>
       </header>
       <main className="mx-auto w-full max-w-3xl px-6 pb-12">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Pokupi</p>

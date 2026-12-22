@@ -281,9 +281,12 @@ export function AuthPage() {
               >
                 Apple prijava još nije dostupna.
               </p>
-              <p className="mt-7 text-center text-xs leading-relaxed text-muted-foreground">
-                Administratorski pristup dostupan je samo računima s dodijeljenom ulogom.
-              </p>
+              <Link
+                to="/"
+                className="mt-7 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
+              >
+                Nastavi kao gost
+              </Link>
             </>
           )}
         </section>

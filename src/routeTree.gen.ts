@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
 import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as RegistracijaRouteImport } from './routes/registracija'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as KategorijaCategoryRouteImport } from './routes/kategorija.$category'
@@ -57,6 +58,11 @@ const ProfilRoute = ProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegistracijaRoute = RegistracijaRouteImport.update({
+  id: '/registracija',
+  path: '/registracija',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/narudzbe': typeof NarudzbeRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
+  '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/kategorija/$category': typeof KategorijaCategoryRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/registracija'
     | '/reset-password'
     | '/kategorija/$category'
     | '/restoran/$restaurantId'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/registracija'
     | '/reset-password'
     | '/kategorija/$category'
     | '/restoran/$restaurantId'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/narudzbe'
     | '/prijava'
     | '/profil'
+    | '/registracija'
     | '/reset-password'
     | '/_authenticated/_admin'
     | '/kategorija/$category'
@@ -181,6 +193,7 @@ export interface RootRouteChildren {
   NarudzbeRoute: typeof NarudzbeRoute
   PrijavaRoute: typeof PrijavaRoute
   ProfilRoute: typeof ProfilRoute
+  RegistracijaRoute: typeof RegistracijaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   KategorijaCategoryRoute: typeof KategorijaCategoryRoute
   RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
@@ -236,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registracija': {
+      id: '/registracija'
+      path: '/registracija'
+      fullPath: '/registracija'
+      preLoaderRoute: typeof RegistracijaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -316,6 +336,7 @@ const rootRouteChildren: RootRouteChildren = {
   NarudzbeRoute: NarudzbeRoute,
   PrijavaRoute: PrijavaRoute,
   ProfilRoute: ProfilRoute,
+  RegistracijaRoute: RegistracijaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   KategorijaCategoryRoute: KategorijaCategoryRoute,
   RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { accountDestination } from "@/lib/account-destination";
 
 export function AuthPage() {
   const navigate = useNavigate();
@@ -28,24 +29,15 @@ export function AuthPage() {
         return;
       }
 
-      const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
-      });
-
-      if (!isActive) return;
-      if (isAdmin && !roleError) {
-        await navigate({ to: "/admin", replace: true });
-        return;
+      try {
+        const to = await accountDestination(data.user.id);
+        if (isActive) await navigate({ to, replace: true });
+      } catch (error) {
+        if (isActive) {
+          setError(error instanceof Error ? error.message : "Prijavu nije moguće provjeriti.");
+          setIsCheckingSession(false);
+        }
       }
-      await supabase.auth.signOut();
-      if (!isActive) return;
-      setError(
-        roleError
-          ? "Administratorski pristup trenutno nije moguće provjeriti. Pokušajte ponovno."
-          : "Ovaj račun nema administratorski pristup.",
-      );
-      setIsCheckingSession(false);
     }
 
     void checkExistingSession();
@@ -77,23 +69,12 @@ export function AuthPage() {
       return;
     }
 
-    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
-
-    if (roleError || !isAdmin) {
-      await supabase.auth.signOut();
-      setError(
-        roleError
-          ? "Administratorski pristup trenutno nije moguće provjeriti. Pokušajte ponovno."
-          : "Ovaj račun nema administratorski pristup.",
-      );
+    try {
+      await navigate({ to: await accountDestination(userData.user.id), replace: true });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Prijavu nije moguće provjeriti.");
       setIsSubmitting(false);
-      return;
     }
-
-    await navigate({ to: "/admin", replace: true });
   }
 
   async function handleGoogleSignIn() {
@@ -114,22 +95,13 @@ export function AuthPage() {
         setError("Prijavu trenutno nije moguće provjeriti. Pokušajte ponovno.");
         return;
       }
-      const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
-      });
-      if (roleError || !isAdmin) {
-        await supabase.auth.signOut();
-        setError(
-          roleError
-            ? "Administratorski pristup trenutno nije moguće provjeriti. Pokušajte ponovno."
-            : "Ovaj račun nema administratorski pristup.",
-        );
-        return;
-      }
-      await navigate({ to: "/admin", replace: true });
-    } catch {
-      setError("Prijava Googleom nije uspjela. Pokušajte ponovno.");
+      await navigate({ to: await accountDestination(data.user.id), replace: true });
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Prijava Googleom nije uspjela. Pokušajte ponovno.",
+      );
     } finally {
       setSocialProvider(null);
     }
@@ -281,6 +253,12 @@ export function AuthPage() {
               >
                 Apple prijava još nije dostupna.
               </p>
+              <Link
+                to="/registracija"
+                className="mt-6 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
+              >
+                Kreiraj račun
+              </Link>
               <Link
                 to="/"
                 className="mt-7 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"

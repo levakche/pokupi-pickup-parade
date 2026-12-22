@@ -56,7 +56,7 @@ describe("Social sign-in keeps administrator permissions", () => {
     expect(mocks.rpc).toHaveBeenCalledWith("has_role", { _user_id: "admin-user", _role: "admin" });
   });
 
-  it("signs out a Google user without an administrator role", async () => {
+  it("rejects a Google user without any assigned role", async () => {
     mocks.oauth.mockResolvedValue({ redirected: false });
     mocks.getUser
       .mockResolvedValueOnce({ data: { user: null } })
@@ -65,21 +65,31 @@ describe("Social sign-in keeps administrator permissions", () => {
     render(<AuthPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Nastavi s Googleom" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Ovaj račun nema administratorski pristup.",
+      "Ovaj račun nema dodijeljenu ulogu.",
     );
-    expect(mocks.signOut).toHaveBeenCalled();
+    expect(mocks.signOut).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
-  it("also rejects a non-administrator after a full-page OAuth return", async () => {
+  it("also rejects an account without a role after a full-page OAuth return", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "customer-user" } } });
     mocks.rpc.mockResolvedValue({ data: false, error: null });
     render(<AuthPage />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Ovaj račun nema administratorski pristup.",
+      "Ovaj račun nema dodijeljenu ulogu.",
     );
-    expect(mocks.signOut).toHaveBeenCalled();
+    expect(mocks.signOut).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it("admits a customer without administrator access", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "customer-user" } } });
+    mocks.rpc.mockImplementation((_fn, args) =>
+      Promise.resolve({ data: args._role === "customer", error: null }),
+    );
+    render(<AuthPage />);
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
+    expect(mocks.signOut).not.toHaveBeenCalled();
   });
 
   it("allows retrying after Google returns an error", async () => {

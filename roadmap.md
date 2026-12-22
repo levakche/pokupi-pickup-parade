@@ -37,3 +37,9 @@
 
 - [x] Zasebne stranice šest kategorija prema novim referencama, uz zadržavanje grada i adrese
 - [x] Provjera dodira kategorija, pretrage, filtriranja i jelovnika na mobitelu i računalu
+
+- [x] Registracija korisnika s prijave bez izbora uloge i automatska dodjela korisničke uloge
+- [x] Omogućiti korisničku prijavu uz očuvanje zaštite administratorskog prostora
+- [x] Provjeriti obrazac registracije, simulirano čekanje potvrde e-adrese i stvarnu testnu korisničku sesiju
+- [ ] Stvarni dolazak registracijske potvrde e-poštom — čeka registraciju vlasnika ili stvarnog korisnika
+- [x] Spremiti ime korisnika u privatni profil i prikazati stvarne podatke prijavljenog računa

@@ -8,6 +8,13 @@
       "when": 1797869019121,
       "tag": "0000_add_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797936129398,
+      "tag": "0001_customer_signup_profiles",
+      "breakpoints": true
     }
   ]
 }

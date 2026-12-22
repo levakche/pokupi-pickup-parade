@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { accountDestination } from "@/lib/account-destination";
 import {
   MIN_PASSWORD_LENGTH,
   describePasswordError,
@@ -60,12 +61,11 @@ export function ResetPasswordPage() {
       return;
     }
 
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: data.user.id,
-      _role: "admin",
-    });
-
-    await navigate({ to: isAdmin ? "/admin" : "/", replace: true });
+    try {
+      await navigate({ to: await accountDestination(data.user.id), replace: true });
+    } catch {
+      await navigate({ to: "/auth", replace: true });
+    }
   }
 
   return (

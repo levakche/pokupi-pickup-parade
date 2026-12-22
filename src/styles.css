@@ -167,3 +167,47 @@
     scroll-behavior: auto;
   }
 }
+
+/* The sign-in reference has its own warm surface and fresh green actions. */
+.pokupi-auth {
+  --background: oklch(0.982 0.011 80);
+  --foreground: oklch(0.23 0.005 80);
+  --secondary: oklch(0.94 0.016 80);
+  --primary: oklch(0.51 0.13 151);
+  --primary-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.47 0.012 80);
+  --input: oklch(0.66 0.014 80);
+  --border: oklch(0.89 0.015 80);
+  --ring: var(--primary);
+  --auth-apple-background: oklch(0 0 0);
+  --auth-apple-foreground: oklch(1 0 0);
+  --auth-google-background: oklch(1 0 0);
+  --auth-google-foreground: oklch(0.24 0 0);
+  --auth-google-border: oklch(0.57 0.004 155);
+}
+.pokupi-auth .auth-wordmark svg {
+  display: none;
+}
+.pokupi-auth .auth-wordmark span {
+  color: var(--primary);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+.pokupi-auth .auth-input {
+  background: var(--secondary);
+}
+.pokupi-auth .auth-apple {
+  background: var(--auth-apple-background);
+  color: var(--auth-apple-foreground);
+}
+.pokupi-auth .auth-google {
+  background: var(--auth-google-background);
+  color: var(--auth-google-foreground);
+  border-color: var(--auth-google-border);
+}
+.pokupi-auth .auth-google:hover {
+  background: var(--secondary);
+}

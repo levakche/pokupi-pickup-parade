@@ -21,3 +21,7 @@
 - [x] Potvrđen odabir naslovne fotografije umjesto videa
 
 - [x] Zasebna stranica za zaboravljenu lozinku i provjera tijeka do unosa nove lozinke
+
+- [x] Izgled prijave prema priloženoj slici s Pokupi nazivom
+- [x] Povezati Google prijavu i provjeriti očuvanje administratorskog pristupa
+- [ ] Apple prijava — čeka Apple Developer podatke u Cloud postavkama

@@ -25,3 +25,6 @@
 - [x] Izgled prijave prema priloženoj slici s Pokupi nazivom
 - [x] Povezati Google prijavu i provjeriti očuvanje administratorskog pristupa
 - [ ] Apple prijava — čeka Apple Developer podatke u Cloud postavkama
+
+- [x] Početna prema novoj mobilnoj referenci u zeleno-bijeloj kombinaciji
+- [x] Provjera kategorija, pretrage i navigacije na mobitelu i računalu

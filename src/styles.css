@@ -211,3 +211,45 @@
 .pokupi-auth .auth-google:hover {
   background: var(--secondary);
 }
+
+/* Green-and-white food discovery surface, scoped to the homepage. */
+.pokupi-discovery {
+  --background: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.035 155);
+  --primary: oklch(0.45 0.105 153);
+  --primary-foreground: oklch(1 0 0);
+  --foreground: oklch(0.24 0.035 155);
+  --secondary: oklch(0.96 0.019 145);
+  --muted-foreground: oklch(0.46 0.025 155);
+  --border: oklch(0.9 0.018 145);
+  --ring: var(--primary);
+}
+.discovery-logo,
+.discovery-logo span {
+  color: var(--primary-foreground);
+}
+.discovery-wave {
+  position: absolute;
+  left: -10%;
+  bottom: -34px;
+  width: 120%;
+  height: 58px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--background);
+  box-shadow:
+    0 -9px 0 color-mix(in oklab, var(--primary-foreground) 18%, transparent),
+    0 -18px 0 color-mix(in oklab, var(--primary-foreground) 8%, transparent);
+}
+@media (min-width: 640px) {
+  .discovery-categories {
+    max-width: 510px;
+  }
+  .discovery-wave {
+    height: 80px;
+    bottom: -42px;
+  }
+}
+.discovery-logo svg path {
+  stroke: var(--primary);
+}

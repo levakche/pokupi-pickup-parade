@@ -14,10 +14,13 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
+import { Route as PravilaKolacicaRouteImport } from './routes/pravila-kolacica'
+import { Route as PravilaPrivatnostiRouteImport } from './routes/pravila-privatnosti'
 import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RegistracijaRouteImport } from './routes/registracija'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as UvjetiKoristenjaRouteImport } from './routes/uvjeti-koristenja'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as KategorijaCategoryRouteImport } from './routes/kategorija.$category'
 import { Route as RestoranIndexRouteImport } from './routes/restoran.index'
@@ -48,6 +51,16 @@ const NarudzbeRoute = NarudzbeRouteImport.update({
   path: '/narudzbe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PravilaKolacicaRoute = PravilaKolacicaRouteImport.update({
+  id: '/pravila-kolacica',
+  path: '/pravila-kolacica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PravilaPrivatnostiRoute = PravilaPrivatnostiRouteImport.update({
+  id: '/pravila-privatnosti',
+  path: '/pravila-privatnosti',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrijavaRoute = PrijavaRouteImport.update({
   id: '/prijava',
   path: '/prijava',
@@ -66,6 +79,11 @@ const RegistracijaRoute = RegistracijaRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UvjetiKoristenjaRoute = UvjetiKoristenjaRouteImport.update({
+  id: '/uvjeti-koristenja',
+  path: '/uvjeti-koristenja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -98,10 +116,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/pravila-kolacica': typeof PravilaKolacicaRoute
+  '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
   '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/uvjeti-koristenja': typeof UvjetiKoristenjaRoute
   '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
@@ -112,10 +133,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/pravila-kolacica': typeof PravilaKolacicaRoute
+  '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
   '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/uvjeti-koristenja': typeof UvjetiKoristenjaRoute
   '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran': typeof RestoranIndexRoute
@@ -128,10 +152,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/narudzbe': typeof NarudzbeRoute
+  '/pravila-kolacica': typeof PravilaKolacicaRoute
+  '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
   '/registracija': typeof RegistracijaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/uvjeti-koristenja': typeof UvjetiKoristenjaRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
@@ -145,10 +172,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/narudzbe'
+    | '/pravila-kolacica'
+    | '/pravila-privatnosti'
     | '/prijava'
     | '/profil'
     | '/registracija'
     | '/reset-password'
+    | '/uvjeti-koristenja'
     | '/kategorija/$category'
     | '/restoran/$restaurantId'
     | '/restoran/'
@@ -159,10 +189,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/narudzbe'
+    | '/pravila-kolacica'
+    | '/pravila-privatnosti'
     | '/prijava'
     | '/profil'
     | '/registracija'
     | '/reset-password'
+    | '/uvjeti-koristenja'
     | '/kategorija/$category'
     | '/restoran/$restaurantId'
     | '/restoran'
@@ -174,10 +207,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/narudzbe'
+    | '/pravila-kolacica'
+    | '/pravila-privatnosti'
     | '/prijava'
     | '/profil'
     | '/registracija'
     | '/reset-password'
+    | '/uvjeti-koristenja'
     | '/_authenticated/_admin'
     | '/kategorija/$category'
     | '/restoran/$restaurantId'
@@ -191,10 +227,13 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   NarudzbeRoute: typeof NarudzbeRoute
+  PravilaKolacicaRoute: typeof PravilaKolacicaRoute
+  PravilaPrivatnostiRoute: typeof PravilaPrivatnostiRoute
   PrijavaRoute: typeof PrijavaRoute
   ProfilRoute: typeof ProfilRoute
   RegistracijaRoute: typeof RegistracijaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  UvjetiKoristenjaRoute: typeof UvjetiKoristenjaRoute
   KategorijaCategoryRoute: typeof KategorijaCategoryRoute
   RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
   RestoranIndexRoute: typeof RestoranIndexRoute
@@ -237,6 +276,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NarudzbeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pravila-kolacica': {
+      id: '/pravila-kolacica'
+      path: '/pravila-kolacica'
+      fullPath: '/pravila-kolacica'
+      preLoaderRoute: typeof PravilaKolacicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pravila-privatnosti': {
+      id: '/pravila-privatnosti'
+      path: '/pravila-privatnosti'
+      fullPath: '/pravila-privatnosti'
+      preLoaderRoute: typeof PravilaPrivatnostiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prijava': {
       id: '/prijava'
       path: '/prijava'
@@ -263,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uvjeti-koristenja': {
+      id: '/uvjeti-koristenja'
+      path: '/uvjeti-koristenja'
+      fullPath: '/uvjeti-koristenja'
+      preLoaderRoute: typeof UvjetiKoristenjaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin': {
@@ -334,10 +394,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   NarudzbeRoute: NarudzbeRoute,
+  PravilaKolacicaRoute: PravilaKolacicaRoute,
+  PravilaPrivatnostiRoute: PravilaPrivatnostiRoute,
   PrijavaRoute: PrijavaRoute,
   ProfilRoute: ProfilRoute,
   RegistracijaRoute: RegistracijaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  UvjetiKoristenjaRoute: UvjetiKoristenjaRoute,
   KategorijaCategoryRoute: KategorijaCategoryRoute,
   RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,
   RestoranIndexRoute: RestoranIndexRoute,

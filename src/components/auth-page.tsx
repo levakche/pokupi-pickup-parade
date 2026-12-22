@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, ChevronDown, Mail, UserRound } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { AuthLegalBanner } from "@/components/auth-legal-banner";
 import { accountDestination } from "@/lib/account-destination";
 
 export function AuthPage() {
   const navigate = useNavigate();
+  const [moreOptions, setMoreOptions] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -108,7 +111,7 @@ export function AuthPage() {
   }
 
   return (
-    <div className="pokupi-auth min-h-svh bg-background text-foreground">
+    <div className="pokupi-auth flex min-h-svh flex-col bg-background text-foreground">
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6 sm:h-20 sm:px-8">
         <Link
           to="/"
@@ -125,102 +128,33 @@ export function AuthPage() {
         </span>
       </header>
       <main className="mx-auto w-full max-w-[430px] px-6 pb-8 sm:pb-14">
-        <div className="flex justify-center pb-12 pt-6 sm:pb-16 sm:pt-12">
+        <div className="flex justify-center pb-7 pt-6 sm:pb-9 sm:pt-10">
           <BrandLogo className="auth-wordmark" />
         </div>
         <section aria-labelledby="login-title">
-          <h1 id="login-title" className="sr-only">
-            Prijava u Pokupi
+          <h1 id="login-title" className="text-center text-3xl font-extrabold tracking-tight">
+            Dobro došli!
           </h1>
+          <p className="mt-3 mb-7 text-center text-sm text-muted-foreground">
+            Prijavite se i pronađite svoj sljedeći obrok.
+          </p>
           {isCheckingSession ? (
             <p className="py-8 text-center text-sm text-muted-foreground" role="status">
               Provjeravam postojeću prijavu…
             </p>
           ) : (
             <>
-              <form onSubmit={handleSubmit}>
-                <div className="space-y-2">
-                  <Label htmlFor="admin-email" className="text-sm font-semibold">
-                    E-adresa
-                  </Label>
-                  <Input
-                    id="admin-email"
-                    type="email"
-                    autoComplete="username"
-                    placeholder="Unesi svoju e-adresu"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="auth-input h-12 rounded-lg px-4 text-base shadow-none"
-                  />
-                </div>
-                <div className="mt-5 space-y-2">
-                  <Label htmlFor="admin-password" className="text-sm font-semibold">
-                    Lozinka
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="admin-password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      placeholder="Unesi svoju lozinku"
-                      required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      className="auth-input h-12 rounded-lg pl-4 pr-12 text-base shadow-none"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}
-                      aria-pressed={showPassword}
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                    </button>
-                  </div>
-                </div>
-                <Link
-                  to="/forgot-password"
-                  className="my-6 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
-                >
-                  Zaboravljena lozinka?
-                </Link>
-                {error ? (
-                  <p
-                    className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
-                    role="alert"
-                  >
-                    {error}
-                  </p>
-                ) : null}
-                <Button
-                  type="submit"
-                  disabled={isSubmitting || socialProvider !== null}
-                  className="h-12 w-full rounded-lg text-base font-medium shadow-none"
-                >
-                  {isSubmitting ? "Prijavljivanje…" : "Prijavi se"}
-                </Button>
-              </form>
-              <div className="my-4 flex items-center gap-4" aria-hidden="true">
+              <div className="my-5 flex items-center gap-4" aria-hidden="true">
                 <span className="h-px flex-1 bg-border/50" />
-                <span className="text-sm">ili</span>
+                <span className="text-sm text-muted-foreground">ili nastavite putem</span>
                 <span className="h-px flex-1 bg-border/50" />
               </div>
               <div className="space-y-3">
                 <Button
                   type="button"
-                  disabled
-                  aria-describedby="apple-setup"
-                  className="auth-apple h-12 w-full rounded-lg text-base shadow-none disabled:opacity-100"
-                >
-                  Nastavi s Appleom
-                </Button>
-                <Button
-                  type="button"
                   onClick={() => void handleGoogleSignIn()}
                   disabled={isSubmitting || socialProvider !== null}
-                  className="auth-google relative h-12 w-full rounded-lg border px-3 text-sm font-medium shadow-none"
+                  className="auth-google relative h-12 w-full rounded-full border px-3 text-sm font-medium shadow-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -246,6 +180,14 @@ export function AuthPage() {
                   </svg>
                   {socialProvider ? "Prijavljivanje…" : "Nastavi s Googleom"}
                 </Button>
+                <Button
+                  type="button"
+                  disabled
+                  aria-describedby="apple-setup"
+                  className="auth-apple h-12 w-full rounded-full text-base shadow-none disabled:opacity-100"
+                >
+                  Nastavi s Appleom
+                </Button>
               </div>
               <p
                 id="apple-setup"
@@ -253,22 +195,121 @@ export function AuthPage() {
               >
                 Apple prijava još nije dostupna.
               </p>
-              <Link
-                to="/registracija"
-                className="mt-6 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
+              {error ? (
+                <p
+                  className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                aria-expanded={moreOptions}
+                aria-controls="additional-login-options"
+                onClick={() => {
+                  setMoreOptions(!moreOptions);
+                  if (moreOptions) setEmailOpen(false);
+                }}
+                className="mx-auto mt-6 flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-ring"
               >
-                Kreiraj račun
-              </Link>
-              <Link
-                to="/"
-                className="mt-7 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
-              >
-                Nastavi kao gost
-              </Link>
+                {moreOptions ? "Manje opcija" : "Više opcija"}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={moreOptions ? "size-5 rotate-180" : "size-5"}
+                />
+              </button>
+              <div id="additional-login-options" hidden={!moreOptions} className="mt-3 space-y-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-expanded={emailOpen}
+                  aria-controls="email-login"
+                  onClick={() => setEmailOpen(!emailOpen)}
+                  className="h-12 w-full rounded-full bg-card text-sm font-semibold"
+                >
+                  <Mail className="size-5" />
+                  Nastavi e-adresom
+                </Button>
+                <form id="email-login" hidden={!emailOpen} onSubmit={handleSubmit}>
+                  <div className="space-y-2">
+                    <Label htmlFor="admin-email" className="text-sm font-semibold">
+                      E-adresa
+                    </Label>
+                    <Input
+                      id="admin-email"
+                      type="email"
+                      autoComplete="username"
+                      placeholder="Unesi svoju e-adresu"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="auth-input h-12 rounded-lg px-4 text-base shadow-none"
+                    />
+                  </div>
+                  <div className="mt-5 space-y-2">
+                    <Label htmlFor="admin-password" className="text-sm font-semibold">
+                      Lozinka
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="admin-password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        placeholder="Unesi svoju lozinku"
+                        required
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        className="auth-input h-12 rounded-lg pl-4 pr-12 text-base shadow-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                      </button>
+                    </div>
+                  </div>
+                  <Link
+                    to="/forgot-password"
+                    className="my-6 block text-center text-base font-bold text-primary underline-offset-4 hover:underline"
+                  >
+                    Zaboravljena lozinka?
+                  </Link>
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting || socialProvider !== null}
+                    className="h-12 w-full rounded-full text-base font-medium shadow-none"
+                  >
+                    {isSubmitting ? "Prijavljivanje…" : "Prijavi se"}
+                  </Button>
+                </form>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-12 w-full rounded-full bg-card text-sm font-semibold"
+                >
+                  <Link to="/registracija">Kreiraj račun</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-12 w-full rounded-full bg-card text-sm font-semibold"
+                >
+                  <Link to="/">
+                    <UserRound className="size-5" />
+                    Nastavi kao gost
+                  </Link>
+                </Button>
+              </div>
             </>
           )}
         </section>
       </main>
+      <AuthLegalBanner />
     </div>
   );
 }

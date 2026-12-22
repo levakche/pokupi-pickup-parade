@@ -43,3 +43,8 @@
 - [x] Provjeriti obrazac registracije, simulirano čekanje potvrde e-adrese i stvarnu testnu korisničku sesiju
 - [ ] Stvarni dolazak registracijske potvrde e-poštom — čeka registraciju vlasnika ili stvarnog korisnika
 - [x] Spremiti ime korisnika u privatni profil i prikazati stvarne podatke prijavljenog računa
+
+- [x] Novi raspored prijave s „Više opcija” i očuvanjem postojećih načina prijave
+- [x] Donji pravni banner i tri klikabilne stranice s jasno označenim nacrtima
+- [ ] Konačni pravni tekstovi — čeka dokumente vlasnika
+- [x] Provjera proširivanja prijave i svih poveznica na mobitelu i računalu

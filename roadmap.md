@@ -77,3 +77,6 @@
 - [x] Detalji adrese, vrsta zgrade i provjera odabira i uređivanja bez stvarnih Google poziva
 
 - [ ] Google karta, lokacija uređaja i potvrda nove Google adrese — čeka provjeru korisnika u pregledu; sandbox ne podržava stvarne Google provjere
+
+- [x] Otkrij prema redoslijedu referenci, samo hrana, uz spremljenu adresu i hrvatski/engleski prijevod
+- [x] Provjera pretrage, poveznica i rasporeda novog Otkrij na mobitelu i računalu

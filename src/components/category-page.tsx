@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useCustomerAddress } from "@/hooks/use-customer-address";
+import { DiscoverPage } from "@/components/discover-page";
 
 export function CategoryPage() {
   const { t, language } = useCustomerPreferences();
@@ -20,6 +21,7 @@ export function CategoryPage() {
   const displayTitle = t(title);
   const rows = categoryRestaurants(restaurants, title === "Sva hrana" ? "Sve" : title, city, q, open, sort);
   const dishes = rows.flatMap((restaurant) => restaurant.menu.slice(0, 2).map((item) => ({ restaurant, item })));
+  if (category === "sve") return <DiscoverPage />;
   return (
     <div className="pokupi-discovery min-h-screen bg-background pb-24 text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">

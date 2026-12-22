@@ -214,7 +214,7 @@ export function AdminPortal() {
 // Restaurant applications from /partnership, newest first; only admins can read them.
 function PartnerApplications() {
   const applications = useQuery({ queryKey: ["partner-applications"], queryFn: async () => {
-    const { data, error } = await supabase.from("partner_applications").select("id, created_at, owner_name, company_oib, restaurant_name, headquarters_address, company_iban, monthly_orders").order("created_at", { ascending: false }).order("id").limit(100);
+    const { data, error } = await supabase.from("partner_applications").select("id, created_at, owner_name, contact_email, company_oib, restaurant_name, headquarters_address, company_iban, monthly_orders").order("created_at", { ascending: false }).order("id").limit(100);
     if (error) throw new Error("Prijave trenutno nije moguće učitati.");
     return data;
   } });
@@ -229,6 +229,7 @@ function PartnerApplications() {
             <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-lg font-bold">{item.restaurant_name}</h3><time dateTime={item.created_at} className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("hr-HR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Zagreb" })}</time></div>
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
               <dt className="text-muted-foreground">Vlasnik</dt><dd className="break-words">{item.owner_name}</dd>
+              {item.contact_email && <><dt className="text-muted-foreground">E-adresa</dt><dd className="break-all"><a href={`mailto:${item.contact_email}`} className="underline underline-offset-4">{item.contact_email}</a></dd></>}
               <dt className="text-muted-foreground">OIB</dt><dd>{item.company_oib}</dd>
               <dt className="text-muted-foreground">Sjedište</dt><dd className="break-words">{item.headquarters_address}</dd>
               <dt className="text-muted-foreground">IBAN</dt><dd className="break-all">{item.company_iban}</dd>

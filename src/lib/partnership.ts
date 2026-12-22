@@ -28,6 +28,7 @@ export function validIban(value: string): boolean {
 
 export const partnershipSchema = z.object({
   ownerName: z.string().trim().min(3, "Unesi ime i prezime vlasnika.").max(100, "Ime i prezime je predugo."),
+  email: z.string().trim().toLowerCase().max(255, "E-adresa je preduga.").pipe(z.email("Unesi ispravnu e-adresu.")),
   oib: z.string().trim().refine(validOib, "OIB mora imati 11 znamenki i biti ispravan."),
   restaurantName: z.string().trim().min(2, "Unesi naziv restorana.").max(100, "Naziv restorana je predug."),
   address: z.string().trim().min(5, "Unesi adresu sjedišta.").max(200, "Adresa je preduga."),

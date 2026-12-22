@@ -147,6 +147,7 @@ export type Database = {
         Row: {
           company_iban: string
           company_oib: string
+          contact_email: string | null
           created_at: string
           headquarters_address: string
           id: string
@@ -158,6 +159,7 @@ export type Database = {
         Insert: {
           company_iban: string
           company_oib: string
+          contact_email?: string | null
           created_at?: string
           headquarters_address: string
           id?: string
@@ -168,6 +170,7 @@ export type Database = {
         Update: {
           company_iban?: string
           company_oib?: string
+          contact_email?: string | null
           created_at?: string
           headquarters_address?: string
           id?: string

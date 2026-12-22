@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partnershipSchema, validIban, validOib } from "@/lib/partnership";
 
-const valid = { ownerName: "Ana Anić", oib: "35045493332", restaurantName: "Bistro Ana", address: "Ilica 1, 10000 Zagreb", iban: "HR12 1001 0051 8630 0016 0", monthlyOrders: "120" };
+const valid = { ownerName: "Ana Anić", email: "ana@bistro-ana.hr", oib: "35045493332", restaurantName: "Bistro Ana", address: "Ilica 1, 10000 Zagreb", iban: "HR12 1001 0051 8630 0016 0", monthlyOrders: "120" };
 
 describe("Partnership application", () => {
   it("accepts only an OIB with 11 digits and a correct check digit", () => {
@@ -18,5 +18,6 @@ describe("Partnership application", () => {
     expect(partnershipSchema.parse(valid)).toMatchObject({ iban: "HR1210010051863000160", monthlyOrders: 120 });
     for (const key of Object.keys(valid)) expect(partnershipSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
     expect(partnershipSchema.safeParse({ ...valid, monthlyOrders: "12.5" }).success).toBe(false);
+    expect(partnershipSchema.safeParse({ ...valid, email: "ana.bistro" }).success).toBe(false);
   });
 });

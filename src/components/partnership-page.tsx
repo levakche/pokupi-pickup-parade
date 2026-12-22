@@ -14,6 +14,7 @@ import { submitPartnership } from "@/lib/partnership.functions";
 
 const fields = [
   { name: "ownerName", label: "Ime i prezime vlasnika", autoComplete: "name", inputMode: "text", maxLength: 100 },
+  { name: "email", label: "E-adresa", autoComplete: "email", inputMode: "email", maxLength: 255 },
   { name: "oib", label: "OIB tvrtke", autoComplete: "off", inputMode: "numeric", maxLength: 11 },
   { name: "restaurantName", label: "Naziv restorana", autoComplete: "organization", inputMode: "text", maxLength: 100 },
   { name: "address", label: "Adresa sjedišta", autoComplete: "street-address", inputMode: "text", maxLength: 200 },
@@ -21,7 +22,7 @@ const fields = [
   { name: "monthlyOrders", label: "Koliko narudžbi zaprimate mjesečno", autoComplete: "off", inputMode: "numeric", maxLength: 7 },
 ] as const;
 type FieldName = (typeof fields)[number]["name"];
-const empty: Record<FieldName, string> = { ownerName: "", oib: "", restaurantName: "", address: "", iban: "", monthlyOrders: "" };
+const empty: Record<FieldName, string> = { ownerName: "", email: "", oib: "", restaurantName: "", address: "", iban: "", monthlyOrders: "" };
 
 export function PartnershipPage() {
   const navigate = useNavigate();

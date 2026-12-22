@@ -14,7 +14,7 @@ import { useCustomerSession } from "@/hooks/use-customer-session";
 import burger from "@/assets/pokupi-burger.png.asset.json";
 import pizza from "@/assets/pokupi-pizza.png.asset.json";
 import sushi from "@/assets/pokupi-sushi.png.asset.json";
-import salad from "@/assets/pokupi-salad.png.asset.json";
+import pokupiMark from "@/assets/pokupi-bag-logo.png.asset.json";
 import croissant from "@/assets/pokupi-croissant.png.asset.json";
 import coffee from "@/assets/pokupi-coffee.png.asset.json";
 
@@ -22,7 +22,7 @@ const foodCategories = [
   { category: "Burgeri", label: "Burgeri", image: burger.url },
   { category: "Pizza", label: "Pizza", image: pizza.url },
   { category: "Azijska", label: "Azijska", image: sushi.url },
-  { category: "Zdravo", label: "Zdravo", image: salad.url },
+  { category: "Sve", label: "Pokupi", image: pokupiMark.url },
   { category: "Pekara", label: "Pekara", image: croissant.url },
 ];
 const suggestions = [
@@ -233,17 +233,17 @@ export function CustomerHome() {
                   }}
                   className="discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
                 >
-                  <span className="discovery-circle flex aspect-square w-full items-center justify-center rounded-full border-2 border-primary/20 bg-card p-2 ring-4 ring-primary-foreground/15 sm:p-3">
+                  <span className="discovery-circle relative block aspect-square w-full rounded-full border-2 border-primary/20 bg-card ring-4 ring-primary-foreground/15">
                     <img
                       src={food.image}
                       alt=""
                       width={512}
                       height={512}
                       fetchPriority={index === 0 ? "high" : "auto"}
-                      className="size-full object-contain"
+                      className="absolute inset-0 size-full object-contain p-4 sm:p-5"
                     />
                   </span>
-                  <span className="mt-3 text-[10px] font-semibold text-primary-foreground sm:text-sm">
+                  <span className="mt-3 text-xs font-semibold text-primary-foreground sm:text-sm">
                     {food.label}
                   </span>
                 </button>

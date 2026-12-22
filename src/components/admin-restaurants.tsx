@@ -64,6 +64,9 @@ function summarize(rows: PayoutRow[]) {
   }, { orders: 0, gross: 0, commission: 0, payout: 0 });
 }
 
+// The lower rate is earned but not applied yet: it takes effect once the period closes.
+const pendingDiscount = (row: PayoutRow, now: Date) => row.orders >= DISCOUNT_THRESHOLD && !isPeriodClosed(row.period, now);
+
 function useSettle() {
   const queryClient = useQueryClient();
   return async (result: { ok: true } | { error: string }, message: string) => {
@@ -306,7 +309,7 @@ export function AdminPayouts({ restaurantId, period, onNavigate }: { restaurantI
                       <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{periodLabel(row.period)}</td>
                       <td className="px-5 py-4">{row.orders}</td>
                       <td className="whitespace-nowrap px-5 py-4">{money(row.grossCents)}</td>
-                      <td className="whitespace-nowrap px-5 py-4">{money(summary.commissionCents)} <span className="text-xs text-muted-foreground">({percent(summary.rate)})</span></td>
+                      <td className="whitespace-nowrap px-5 py-4">{money(summary.commissionCents)} <span className="text-xs text-muted-foreground">({percent(summary.rate)}{pendingDiscount(row, now) ? " privremeno, 7 % nakon zatvaranja" : ""})</span></td>
                       <td className="whitespace-nowrap px-5 py-4 font-semibold">{money(summary.payoutCents)}</td>
                       <td className="px-5 py-4"><StatusBadge tone={row.paidAt ? "good" : "wait"}>{row.paidAt ? "Isplaćeno" : "Na čekanju"}</StatusBadge></td>
                       <td className="px-5 py-4"><Button variant="outline" size="sm" className="rounded-xl" onClick={() => setOpen({ restaurantId: row.restaurant.id, period: row.period })}>Otvori</Button></td>
@@ -358,11 +361,13 @@ function PayoutDetails({ row }: { row: PayoutRow }) {
           <dt className="text-muted-foreground">Provizija ({percent(summary.rate)})</dt><dd>− {money(summary.commissionCents)}</dd>
           <dt className="font-bold">Za isplatu</dt><dd className="font-bold">{money(summary.payoutCents)}</dd>
         </dl>
+        {pendingDiscount(row, new Date()) && <p className="text-sm font-semibold text-primary">Restoran je prešao {DISCOUNT_THRESHOLD} narudžbi: nakon zatvaranja razdoblja provizija pada na 7 %.</p>}
         <p className="text-xs text-muted-foreground">Od {DISCOUNT_THRESHOLD} narudžbi u razdoblju provizija je 7 %, inače 10 %; konačna se utvrđuje nakon zatvaranja razdoblja.</p>
         {paid ? <p className="text-sm text-muted-foreground">Isplaćeno {new Date(row.paidAt ?? "").toLocaleDateString("hr-HR", { timeZone: "Europe/Zagreb" })}. Za izmjenu prometa najprije vratite isplatu na čekanje.</p> : null}
         <div className="flex flex-wrap gap-2">
           {!paid && <Button type="submit" disabled={!valid || !changed || busy} className="rounded-2xl">{saveMutation.isPending ? "Spremam…" : "Spremi promet"}</Button>}
           <Button type="button" variant="outline" disabled={busy || (!paid && changed)} onClick={() => markMutation.mutate(!paid)} className="rounded-2xl">{paid ? "Vrati na čekanje" : "Označi isplaćeno"}</Button>
+          <Button type="button" variant="outline" onClick={() => void downloadPayoutSheet(row)} className="rounded-2xl"><Download className="h-4 w-4" /> Preuzmi tablicu narudžbi</Button>
         </div>
       </form>
     </DialogContent>

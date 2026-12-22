@@ -33,3 +33,5 @@ use the editor.
 - Customer display preferences use an authenticated profile-backed Query provider and a separate neutral-surface theme class, so preferences persist without changing the brand green or the existing admin dark theme.
 
 - Address-book saves and selection update the profile’s active address atomically through security-invoker database functions; all address reads and writes stay owner-scoped.
+
+- Demo checkout always uses sandbox Stripe on the server and requires a test publishable token on the client; never accept caller-supplied environment or amounts, and never fulfill demo payments as real orders.

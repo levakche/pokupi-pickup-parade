@@ -6,6 +6,7 @@ import { CustomerPreferencesProvider, CustomerSettings, useCustomerPreferences }
 const state = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => state.read }));
 vi.mock("@/lib/customer-preferences.functions", () => ({ readCustomerPreferences: vi.fn(), saveCustomerPreferences: vi.fn() }));
+vi.mock("@/lib/demo-payments.functions", () => ({ createDemoPayment: vi.fn(), verifyDemoPayment: vi.fn() }));
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); state.read.mockReset(); });
 function Labels() { const { t } = useCustomerPreferences(); return <p>{t("Postavke aplikacije")}</p>; }

@@ -82,5 +82,7 @@
 - [x] Provjera pretrage, poveznica i rasporeda novog Otkrij na mobitelu i računalu
 
 - [x] Prevesti kategorije početne i ukloniti veliko povećalo s Otkrij
-- [x] Dodati Plaćanja u Postavke i provjeriti oba jezika; sama naplata čeka potvrdu testne ponude
-- [ ] Povezati stvarno plaćanje i sigurno upravljanje karticama — usluga povezana; čeka potvrdu korištenja probnih jelovnika za testnu naplatu i stvarnu ponudu za naplatu uživo
+- [x] Dodati Plaćanja u Postavke i provjeriti oba jezika; testna ponuda potvrđena
+- [ ] Povezati stvarno plaćanje i sigurno upravljanje karticama — usluga povezana; čeka stvarnu ponudu za naplatu uživo; probna ponuda odobrena samo za testiranje
+
+- [x] Testno plaćanje probne Margherite u Plaćanjima, provjera statusa i blokada stvarne naplate

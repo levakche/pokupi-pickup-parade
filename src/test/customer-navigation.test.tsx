@@ -6,8 +6,9 @@ import { CustomerSessionContext } from "@/hooks/use-customer-session";
 import { CustomerBottomNav, CustomerHeader } from "@/components/customer-shell";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
-    <a href={to} {...props}>
+  useSearch: () => ({ city: "Zagreb", address: "Ilica 1, Zagreb" }),
+  Link: ({ to, children, params, search, ...props }: { to: string; children: ReactNode; params?: { category?: string }; search?: { city?: string; address?: string } }) => (
+    <a href={to.replace("$category", params?.category ?? "") + (search?.city ? `?${new URLSearchParams({ city: search.city, address: search.address ?? "" })}` : "")} {...props}>
       {children}
     </a>
   ),
@@ -36,6 +37,7 @@ describe("Customer navigation", () => {
     );
     expect(screen.getByRole("navigation", { name: "Navigacija kupca" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Početna" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Otkrij" })).toHaveAttribute("href", "/kategorija/sve?city=Zagreb&address=Ilica+1%2C+Zagreb");
     expect(screen.getByRole("link", { name: "Narudžbe" })).toHaveAttribute("href", "/narudzbe");
     expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profil");
     rerender(
@@ -44,5 +46,11 @@ describe("Customer navigation", () => {
       </CustomerSessionContext.Provider>,
     );
     expect(screen.queryByRole("navigation", { name: "Navigacija kupca" })).not.toBeInTheDocument();
+  });
+
+  it("marks discovery as active on food pages", () => {
+    render(<CustomerSessionContext.Provider value={true}><CustomerBottomNav active="discover" /></CustomerSessionContext.Provider>);
+    expect(screen.getByRole("link", { name: "Otkrij" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Početna" })).not.toHaveAttribute("aria-current");
   });
 });

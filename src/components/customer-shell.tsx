@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { Home, Menu, ReceiptText, UserRound } from "lucide-react";
+import { Link, useSearch } from "@tanstack/react-router";
+import { Compass, Home, Menu, ReceiptText, UserRound } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -123,10 +123,12 @@ export function CustomerHeader({
   );
 }
 
-export function CustomerBottomNav({ active }: { active: "home" | "orders" | "profile" }) {
+export function CustomerBottomNav({ active }: { active: "home" | "discover" | "orders" | "profile" }) {
   const isSignedIn = useCustomerSession();
+  const { city, address } = useSearch({ strict: false });
   const items = [
     { id: "home", label: "Početna", to: "/", icon: Home },
+    { id: "discover", label: "Otkrij", to: "/kategorija/$category", icon: Compass },
     { id: "orders", label: "Narudžbe", to: "/narudzbe", icon: ReceiptText },
     { id: "profile", label: "Profil", to: "/profil", icon: UserRound },
   ] as const;
@@ -138,7 +140,7 @@ export function CustomerBottomNav({ active }: { active: "home" | "orders" | "pro
       aria-label="Navigacija kupca"
       className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-3xl border border-border/60 bg-card/75 p-2 shadow-lg backdrop-blur-xl md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-3">
+      <div className="mx-auto grid max-w-md grid-cols-4">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = item.id === active;
@@ -146,6 +148,8 @@ export function CustomerBottomNav({ active }: { active: "home" | "orders" | "pro
             <Link
               key={item.id}
               to={item.to}
+              params={item.id === "discover" ? { category: "sve" } : {}}
+              search={item.id === "discover" || item.id === "home" ? { city, address } : {}}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.7rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

@@ -39,7 +39,7 @@ export function CategoryPage() {
           <Link to="/kategorija/$category" params={{ category: "sve" }} search={{ city, address }} className="mx-5 mt-7 flex items-center justify-between rounded-3xl bg-primary px-6 py-6 text-primary-foreground"><span><strong className="block text-xl">Još nešto fino?</strong><span className="mt-1 block text-sm">Pogledaj sve kategorije u svom gradu.</span></span><ArrowRight className="size-6 shrink-0" /></Link>
         </>}
       </main>
-      <CustomerBottomNav active="home" />
+      <CustomerBottomNav active="discover" />
     </div>
   );
 }

@@ -42,8 +42,9 @@ export function SignupPage() {
       });
       if (signupError) {
         setError(
-          signupError.code === "weak_password"
-            ? "Odaberi snažniju lozinku od najmanje 8 znakova."
+          signupError.code === "weak_password" ||
+            /weak|easy to guess|pwned/i.test(signupError.message ?? "")
+            ? "Ova lozinka ispunjava uvjete, ali je na popisu poznatih, procurjelih lozinki pa nije sigurna. Odaberi drugu, manje uobičajenu lozinku."
             : signupError.code === "over_email_send_rate_limit"
               ? "Trenutno je poslano previše poruka. Pokušaj ponovno kasnije."
               : "Račun nije moguće kreirati. Ako već imaš račun, prijavi se ili obnovi lozinku.",

@@ -46,6 +46,6 @@ describe("password rules", () => {
         code: "weak_password",
         message: "Password is known to be weak and easy to guess, please choose a different one.",
       }),
-    ).toContain("lako pogodivih");
+    ).toContain("procurjelih lozinki");
   });
 });

@@ -45,7 +45,7 @@ export function describePasswordError(error: {
   message: string;
 }): string {
   if (error.code === "weak_password" || /weak|easy to guess|pwned/i.test(error.message)) {
-    return "Ova je lozinka na popisu poznatih, lako pogodivih lozinki. Odaberite drugu, dulju lozinku.";
+    return "Ova lozinka ispunjava uvjete, ali je na popisu poznatih, procurjelih lozinki pa nije sigurna. Odaberite drugu, manje uobičajenu lozinku.";
   }
   if (error.code === "same_password") {
     return "Nova lozinka mora se razlikovati od dosadašnje.";

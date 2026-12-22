@@ -74,7 +74,7 @@ describe("Registracija korisnika", () => {
     mocks.signup.mockResolvedValue({ data: { session: null }, error: { code: "weak_password" } });
     render(<SignupPage />);
     fill();
-    expect(await screen.findByRole("alert")).toHaveTextContent("snažniju lozinku");
+    expect(await screen.findByRole("alert")).toHaveTextContent("procurjelih lozinki");
     expect(screen.getByRole("button", { name: "Kreiraj račun" })).toBeEnabled();
   });
 });

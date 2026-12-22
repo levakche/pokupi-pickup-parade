@@ -1,17 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  Bike,
-  Check,
-  Clock3,
-  CreditCard,
-  MapPin,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Store,
-} from "lucide-react";
+import { ArrowLeft, Bike, Check, ChevronRight, Clock3, MapPin, Minus, Plus, Store } from "lucide-react";
 import { toast } from "sonner";
 
 import { CustomerHeader } from "@/components/customer-shell";
@@ -23,56 +12,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { formatPrice, type MenuAddon, type MenuItem, type Restaurant } from "@/lib/demo-data";
+import { CartBar, cartActionClass } from "@/components/cart-bar";
+import { useCustomerPreferences } from "@/components/customer-preferences";
+import { useCart } from "@/hooks/use-cart";
+import { formatPrice, type MenuItem, type Restaurant } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 
-type CartLine = {
-  key: string;
-  item: MenuItem;
-  quantity: number;
-  addons: MenuAddon[];
-};
-
-const pickupTimeLabels: Record<string, string> = {
-  what: "Što prije",
-  "18:30": "Danas u 18:30",
-  "19:00": "Danas u 19:00",
-  "19:30": "Danas u 19:30",
-};
-
 export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const { details, add } = useCart();
+  const { t } = useCustomerPreferences();
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
-  const [orderMode, setOrderMode] = useState<"pickup" | "delivery">("pickup");
-  const [pickupTime, setPickupTime] = useState("what");
-  const [address, setAddress] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
+  const inCart = details?.restaurant.id === restaurant.id ? details : null;
 
   const menuCategories = useMemo(
     () => [...new Set(restaurant.menu.map((item) => item.category))],
     [restaurant.menu],
   );
-  const subtotal = cart.reduce(
-    (sum, line) =>
-      sum +
-      line.quantity *
-        (line.item.price + line.addons.reduce((addonSum, addon) => addonSum + addon.price, 0)),
-    0,
-  );
-  const deliveryFee = orderMode === "delivery" ? restaurant.deliveryFee : 0;
-  const total = subtotal + deliveryFee;
-  const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
 
   function openItem(item: MenuItem) {
     setSelectedItem(item);
@@ -88,43 +45,13 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
 
   function addToCart() {
     if (!selectedItem) return;
-    const addons = selectedItem.addons.filter((addon) => selectedAddons.includes(addon.id));
-    const key = `${selectedItem.id}:${selectedAddons.slice().sort().join("|")}`;
-    setCart((current) => {
-      const existing = current.find((line) => line.key === key);
-      if (existing) {
-        return current.map((line) =>
-          line.key === key ? { ...line, quantity: line.quantity + quantity } : line,
-        );
-      }
-      return [...current, { key, item: selectedItem, quantity, addons }];
-    });
+    const { replaced } = add(restaurant.id, selectedItem.id, selectedAddons, quantity);
     setSelectedItem(null);
-    toast.success(`${selectedItem.name} je dodano u košaricu`);
-  }
-
-  function updateQuantity(key: string, delta: number) {
-    setCart((current) =>
-      current
-        .map((line) => (line.key === key ? { ...line, quantity: line.quantity + delta } : line))
-        .filter((line) => line.quantity > 0),
-    );
-  }
-
-  function confirmOrder() {
-    if (cart.length === 0) {
-      toast.error("Dodaj barem jedno jelo u košaricu");
-      return;
-    }
-    if (orderMode === "delivery" && !address.trim()) {
-      toast.error("Upiši adresu za dostavu");
-      return;
-    }
-    setConfirmed(true);
+    if (replaced) toast.info(t("Košarica sada sadrži samo jela iz ovog restorana."));
   }
 
   return (
-    <div className="min-h-screen pb-10">
+    <div className={cn("min-h-screen", inCart ? "pb-32" : "pb-10")}>
       <CustomerHeader />
       <main>
         <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
@@ -176,7 +103,7 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
           </div>
         </section>
 
-        <div className="mx-auto mt-8 grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
+        <div className="mx-auto mt-8 grid max-w-7xl gap-8 px-4 sm:px-6 lg:px-8">
           <section aria-labelledby="menu-title">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
@@ -238,173 +165,6 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
             </div>
           </section>
 
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-lg font-bold">
-                  <ShoppingBag className="h-5 w-5 text-primary" /> Tvoja košarica
-                </h2>
-                <span className="text-sm text-muted-foreground">{cartCount} art.</span>
-              </div>
-              {cart.length === 0 ? (
-                <div className="py-10 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-                    <ShoppingBag className="h-6 w-6" />
-                  </div>
-                  <p className="mt-4 font-semibold">Košarica je prazna</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Dodaj nešto ukusno s jelovnika.
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-5 space-y-4">
-                  {cart.map((line) => {
-                    const unitPrice =
-                      line.item.price + line.addons.reduce((sum, addon) => sum + addon.price, 0);
-                    return (
-                      <div
-                        key={line.key}
-                        className="border-b border-border pb-4 last:border-0 last:pb-0"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold">{line.item.name}</p>
-                            {line.addons.length > 0 ? (
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                {line.addons.map((addon) => addon.name).join(", ")}
-                              </p>
-                            ) : null}
-                          </div>
-                          <span className="shrink-0 text-sm font-bold">
-                            {formatPrice(unitPrice * line.quantity)}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            aria-label={`Smanji količinu: ${line.item.name}`}
-                            onClick={() => updateQuantity(line.key, -1)}
-                            className="h-8 w-8 rounded-full"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </Button>
-                          <span className="w-6 text-center text-sm font-semibold">
-                            {line.quantity}
-                          </span>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            aria-label={`Povećaj količinu: ${line.item.name}`}
-                            onClick={() => updateQuantity(line.key, 1)}
-                            className="h-8 w-8 rounded-full"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="mt-6 border-t border-border pt-5">
-                <Label className="mb-3 block text-sm font-bold">Način preuzimanja</Label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={orderMode === "pickup"}
-                    onClick={() => setOrderMode("pickup")}
-                    className={cn(
-                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-2 text-sm font-semibold",
-                      orderMode === "pickup"
-                        ? "border-primary bg-secondary text-secondary-foreground"
-                        : "border-border bg-background text-muted-foreground",
-                    )}
-                  >
-                    <Store className="h-5 w-5" /> Pokupi
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!restaurant.delivery}
-                    aria-pressed={orderMode === "delivery"}
-                    onClick={() => setOrderMode("delivery")}
-                    className={cn(
-                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45",
-                      orderMode === "delivery"
-                        ? "border-primary bg-secondary text-secondary-foreground"
-                        : "border-border bg-background text-muted-foreground",
-                    )}
-                  >
-                    <Bike className="h-5 w-5" /> Dostava
-                  </button>
-                </div>
-                {!restaurant.delivery ? (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Ovaj restoran trenutno nudi samo preuzimanje.
-                  </p>
-                ) : null}
-
-                <div className="mt-5">
-                  <Label htmlFor="pickup-time" className="mb-2 block text-sm font-bold">
-                    {orderMode === "pickup" ? "Vrijeme preuzimanja" : "Vrijeme dostave"}
-                  </Label>
-                  <Select value={pickupTime} onValueChange={setPickupTime}>
-                    <SelectTrigger id="pickup-time" className="h-11 rounded-xl bg-background">
-                      <SelectValue>{pickupTimeLabels[pickupTime] ?? "Što prije"}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="what">Što prije</SelectItem>
-                      <SelectItem value="18:30">Danas u 18:30</SelectItem>
-                      <SelectItem value="19:00">Danas u 19:00</SelectItem>
-                      <SelectItem value="19:30">Danas u 19:30</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {orderMode === "delivery" ? (
-                  <div className="mt-4">
-                    <Label htmlFor="delivery-address" className="mb-2 block text-sm font-bold">
-                      Adresa dostave
-                    </Label>
-                    <Input
-                      id="delivery-address"
-                      value={address}
-                      onChange={(event) => setAddress(event.target.value)}
-                      placeholder="Ulica, kućni broj, kat"
-                      className="h-11 rounded-xl bg-background"
-                    />
-                  </div>
-                ) : null}
-
-                <div className="mt-5 space-y-2 text-sm">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Međuzbroj</span>
-                    <span>{formatPrice(subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Dostava</span>
-                    <span>{deliveryFee > 0 ? formatPrice(deliveryFee) : "Besplatno"}</span>
-                  </div>
-                  <div className="flex justify-between pt-2 text-base font-bold">
-                    <span>Ukupno</span>
-                    <span>{formatPrice(total)}</span>
-                  </div>
-                </div>
-                <div className="mt-4 flex gap-2 rounded-2xl bg-muted p-3 text-xs text-muted-foreground">
-                  <CreditCard className="h-4 w-4 shrink-0" />
-                  <span>Stvarno plaćanje nije uključeno u probnu verziju.</span>
-                </div>
-                <Button
-                  onClick={confirmOrder}
-                  disabled={cart.length === 0}
-                  className="mt-4 h-12 w-full rounded-2xl text-base"
-                >
-                  Potvrdi probnu narudžbu
-                </Button>
-              </div>
-            </div>
-          </aside>
         </div>
       </main>
 
@@ -490,36 +250,13 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
         ) : null}
       </Dialog>
 
-      <Dialog open={confirmed} onOpenChange={setConfirmed}>
-        <DialogContent className="max-w-md rounded-3xl p-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success text-success-foreground">
-            <Check className="h-8 w-8" />
-          </div>
-          <DialogHeader className="text-center sm:text-center">
-            <DialogTitle className="font-display text-3xl">Narudžba je primljena!</DialogTitle>
-            <DialogDescription>
-              Ovo je probna narudžba. Kod preuzimanja spreman je za tvoj sljedeći posjet.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-3xl bg-secondary p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary-foreground">
-              Kod za preuzimanje
-            </p>
-            <p className="mt-1 font-display text-4xl font-bold tracking-wide text-secondary-foreground">
-              PK-2481
-            </p>
-            <p className="mt-2 text-sm text-secondary-foreground/80">{restaurant.name}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
-            <div className="rounded-2xl bg-success/10 p-3 text-success">Primljeno</div>
-            <div className="rounded-2xl bg-muted p-3 text-muted-foreground">Priprema se</div>
-            <div className="rounded-2xl bg-muted p-3 text-muted-foreground">Spremno</div>
-          </div>
-          <Button asChild className="h-12 w-full rounded-2xl">
-            <Link to="/narudzbe">Prati narudžbu</Link>
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {inCart ? (
+        <CartBar totalCents={inCart.subtotalCents} label={t("Košarica")}>
+          <Link to="/kosarica" className={cartActionClass}>
+            {t("Idi u košaricu")} <ChevronRight className="size-5" aria-hidden="true" />
+          </Link>
+        </CartBar>
+      ) : null}
     </div>
   );
 }

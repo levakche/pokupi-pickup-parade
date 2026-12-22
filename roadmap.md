@@ -89,3 +89,6 @@
 
 - [x] Plaćanja prema referenci: spremanje i uklanjanje kartica, Apple Pay kao način plaćanja, bez gotovine i bez naziva Stripe
 - [ ] Naplata narudžbe spremljenom karticom ili Apple Payem — čeka stvarnu ponudu; Apple Pay traži i potvrdu domene
+
+- [x] Traka košarice na dnu jelovnika, stranice Košarica i Naplata te odabir načina plaćanja prema referencama; provjera na mobitelu
+- [ ] Karta adrese na Naplati i „Pošalji kao poklon” sa slika — nisu dodani; čekaju potvrdu vlasnika

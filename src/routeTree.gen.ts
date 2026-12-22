@@ -14,6 +14,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as KosaricaRouteImport } from './routes/kosarica'
+import { Route as NaplataRouteImport } from './routes/naplata'
 import { Route as NarudzbeRouteImport } from './routes/narudzbe'
 import { Route as PravilaKolacicaRouteImport } from './routes/pravila-kolacica'
 import { Route as PravilaPrivatnostiRouteImport } from './routes/pravila-privatnosti'
@@ -50,6 +52,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KosaricaRoute = KosaricaRouteImport.update({
+  id: '/kosarica',
+  path: '/kosarica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NaplataRoute = NaplataRouteImport.update({
+  id: '/naplata',
+  path: '/naplata',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NarudzbeRoute = NarudzbeRouteImport.update({
@@ -122,6 +134,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/impressum': typeof ImpressumRoute
+  '/kosarica': typeof KosaricaRoute
+  '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -140,6 +154,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/impressum': typeof ImpressumRoute
+  '/kosarica': typeof KosaricaRoute
+  '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -160,6 +176,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/impressum': typeof ImpressumRoute
+  '/kosarica': typeof KosaricaRoute
+  '/naplata': typeof NaplataRoute
   '/narudzbe': typeof NarudzbeRoute
   '/pravila-kolacica': typeof PravilaKolacicaRoute
   '/pravila-privatnosti': typeof PravilaPrivatnostiRoute
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/impressum'
+    | '/kosarica'
+    | '/naplata'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -199,6 +219,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/impressum'
+    | '/kosarica'
+    | '/naplata'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -218,6 +240,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/forgot-password'
     | '/impressum'
+    | '/kosarica'
+    | '/naplata'
     | '/narudzbe'
     | '/pravila-kolacica'
     | '/pravila-privatnosti'
@@ -239,6 +263,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   ImpressumRoute: typeof ImpressumRoute
+  KosaricaRoute: typeof KosaricaRoute
+  NaplataRoute: typeof NaplataRoute
   NarudzbeRoute: typeof NarudzbeRoute
   PravilaKolacicaRoute: typeof PravilaKolacicaRoute
   PravilaPrivatnostiRoute: typeof PravilaPrivatnostiRoute
@@ -287,6 +313,20 @@ declare module '@tanstack/react-router' {
       path: '/impressum'
       fullPath: '/impressum'
       preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kosarica': {
+      id: '/kosarica'
+      path: '/kosarica'
+      fullPath: '/kosarica'
+      preLoaderRoute: typeof KosaricaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/naplata': {
+      id: '/naplata'
+      path: '/naplata'
+      fullPath: '/naplata'
+      preLoaderRoute: typeof NaplataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/narudzbe': {
@@ -414,6 +454,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   ImpressumRoute: ImpressumRoute,
+  KosaricaRoute: KosaricaRoute,
+  NaplataRoute: NaplataRoute,
   NarudzbeRoute: NarudzbeRoute,
   PravilaKolacicaRoute: PravilaKolacicaRoute,
   PravilaPrivatnostiRoute: PravilaPrivatnostiRoute,

@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerSessionContext } from "@/hooks/use-customer-session";
 import { CustomerPreferencesProvider } from "@/components/customer-preferences";
+import { CartProvider } from "@/hooks/use-cart";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 // Read once when the page loads, before the sign-in client consumes the address: an invitation
@@ -174,7 +175,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <CustomerSessionContext.Provider value={isSignedIn}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <CustomerPreferencesProvider><Outlet /></CustomerPreferencesProvider>
+        <CustomerPreferencesProvider><CartProvider><Outlet /></CartProvider></CustomerPreferencesProvider>
       </CustomerSessionContext.Provider>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

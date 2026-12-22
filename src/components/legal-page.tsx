@@ -3,61 +3,40 @@ import { ArrowLeft } from "lucide-react";
 import { AuthLegalBanner } from "@/components/auth-legal-banner";
 
 const content = {
-  impressum: {
-    title: "Impressum",
-    sections: [
-      {
-        title: "Podaci o tvrtki",
-        text: "Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska. Ova stranica sadrži podatke o poslovnom subjektu koje je dostavio vlasnik.",
-      },
-      {
-        title: "Vlasnik i odgovorna osoba",
-        text: "Vlasnik i direktor tvrtke je Vlatko Levak, koji je ovlašten za zastupanje tvrtke u svim poslovnim i pravnim poslovima.",
-      },
-      {
-        title: "Djelatnost",
-        text: "Fluent Media Studio pruža usluge izrade web stranica, web aplikacija, digitalnog marketinga i pripadajućih konzultantskih usluga za poslovne klijente.",
-      },
-      {
-        title: "Registarski podaci",
-        text: "Prema podacima koje je dostavio vlasnik, tvrtka je upisana u sudski registar Trgovačkog suda u Zagrebu. Puni pravni naziv, pravni oblik, OIB i matične i registarske brojeve potrebno je dopuniti prije konačne objave.",
-      },
-      {
-        title: "Kontakt",
-        text: "Vlasnik je naveo kontakt obrazac kao način kontakta. Kontakt obrazac na Pokupiju još nije dostupan; ova informacija čeka dopunu dostupnim načinom kontakta.",
-      },
-      {
-        title: "Odgovornost za sadržaj",
-        text: "Za sadržaj ove web stranice odgovorna je tvrtka Fluent Media Studio. Trudimo se da svi podaci budu točni i ažurni, ali ne preuzimamo odgovornost za eventualne pogreške ili propuste.",
-      },
-      {
-        title: "Rješavanje sporova",
-        text: "U slučaju spora primjenjuje se pravo Republike Hrvatske, a nadležan je sud u Zagrebu, uz poštovanje obveznih propisa i prava potrošača.",
-      },
-      {
-        title: "Poslovanje s tvrtkama",
-        text: "Naše usluge primarno su namijenjene poslovnim subjektima (B2B), a sekundarno privatnim korisnicima (B2C). Ugovorni odnosi uređuju se pojedinačnim ponudama i ugovorima.",
-      },
-    ],
-  },
   terms: {
     title: "Uvjeti korištenja",
     sections: [
       {
-        title: "O Pokupiju",
-        text: "Pokupi je platforma za pregled lokalne ponude, naručivanje hrane i preuzimanje u restoranu. Dostava je opcionalna kada je restoran nudi.",
+        title: "Pružatelj i područje primjene",
+        text: "Pokupi vodi Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska. Vlasnik, direktor i odgovorna osoba je Vlatko Levak. Prema podacima pružatelja, subjekt je upisan u sudski registar Trgovačkog suda u Zagrebu. Ovi uvjeti odnose se na korištenje Pokupija; zasebne usluge izrade web stranica, aplikacija, digitalnog marketinga i savjetovanja uređuju se pojedinačnim ponudama i ugovorima.",
+      },
+      {
+        title: "Što omogućuje Pokupi",
+        text: "Pokupi omogućuje pregled lokalnih restorana i jelovnika, odabir hrane i pripremu narudžbe za preuzimanje. Dostava je opcionalna kada je restoran nudi. Unesena adresa određuje grad ponude. Pregled aplikacije dostupan je i gostima.",
+      },
+      {
+        title: "Probna verzija i naručivanje",
+        text: "Trenutačna verzija sadrži probne restorane, jelovnike i cijene izražene u eurima. Stvarno plaćanje, isplate i fiskalizacija nisu aktivni. Probna potvrda narudžbe nije dokaz stvarne kupnje, naplate ili obveze restorana da pripremi obrok. Prije uključivanja stvarnih narudžbi bit će potrebno odrediti ugovornu stranu, cijenu i troškove, rokove preuzimanja, otkazivanje, povrate i prigovore.",
       },
       {
         title: "Korisnički račun",
-        text: "Registracija korisničkog računa ne omogućuje odabir administratorske ili restoranske uloge. E-adresa se potvrđuje prije prijave. Lozinku čuvajte privatno.",
+        text: "Za registraciju se unose ime, e-adresa, lozinka i potvrda lozinke. Javna registracija dodjeljuje samo korisničku ulogu, bez odabira drugih uloga. Ako prijava zahtijeva potvrdu e-adrese, potrebno je slijediti poveznicu iz e-pošte. Dostupna je i Google prijava. Korisnik treba unijeti točne podatke, čuvati pristupne podatke i ne dijeliti račun s drugim osobama.",
       },
       {
-        title: "Probna ponuda",
-        text: "Trenutna verzija prikazuje probne restorane, jelovnike i cijene. Stvarno plaćanje i fiskalizacija nisu aktivni. Probna potvrda narudžbe nije dokaz stvarne kupnje.",
+        title: "Pravila korištenja",
+        text: "Aplikaciju koristite zakonito i bez ugrožavanja drugih korisnika. Nije dopušten neovlašten pristup tuđim računima, lažno predstavljanje, ometanje rada ili zlouporaba aplikacije. Pristup administratorskim i restoranskim mogućnostima nije dio javne registracije.",
       },
       {
-        title: "Što još treba definirati",
-        text: "Prije stvarnog poslovanja potrebno je navesti pravni naziv pružatelja, kontakt, uvjete naručivanja, otkazivanja, povrata i prigovora.",
+        title: "Sadržaj i dostupnost",
+        text: "Za sadržaj platforme odgovoran je Fluent Media Studio. Nastojimo održavati podatke točnima i ažurnima, ali moguća su odstupanja i privremena nedostupnost. Posebno provjerite oznake probne ponude. Ova odredba ne isključuje odgovornost koja se prema važećem pravu ne smije isključiti niti ograničava obvezna prava potrošača.",
+      },
+      {
+        title: "Mjerodavno pravo i sporovi",
+        text: "Primjenjuje se pravo Republike Hrvatske. Za sporove je nadležan sud određen važećim propisima; odredba pružatelja o sudu u Zagrebu primjenjuje se samo kada nije protivna obveznim pravilima nadležnosti i zaštite potrošača.",
+      },
+      {
+        title: "Kontakt i izmjene",
+        text: "Adresa pružatelja je Zavrtnica 17, 10 000 Zagreb, Hrvatska. Kontakt obrazac spomenut u podacima pružatelja još nije dostupan u Pokupiju; izravni kontakt za pitanja i prigovore potrebno je dopuniti. Izmjene uvjeta objavljuju se na ovoj stranici, a prije stvarnog poslovanja tekst treba dopuniti i pravno provjeriti.",
       },
     ],
   },
@@ -65,16 +44,32 @@ const content = {
     title: "Pravila privatnosti",
     sections: [
       {
-        title: "Podaci korisničkog računa",
-        text: "Pri registraciji unose se ime, e-adresa i lozinka. Ime se sprema u korisnički profil, a aplikacija omogućuje korisniku čitanje vlastitog profila.",
+        title: "Tko je odgovoran za podatke",
+        text: "Pružatelj Pokupija je Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska, a odgovorna osoba Vlatko Levak. Ova pravila opisuju obradu podataka u trenutačnoj verziji aplikacije. Puni pravni naziv, OIB i izravni kontakt za pitanja o osobnim podacima potrebno je dopuniti.",
       },
       {
-        title: "Adresa za lokalnu ponudu",
-        text: "Adresa unesena na početnoj koristi se za određivanje grada ponude. Za prijavljene korisnike potvrda adrese koristi Google Maps. Gosti dobivaju ponudu prema gradu koji sami upišu.",
+        title: "Podaci računa i svrha obrade",
+        text: "Prilikom registracije dostavljate ime, e-adresu i lozinku. Ime i e-adresa služe za korisnički račun i prikaz profila; lozinka se šalje usluzi prijave Lovable Cloud radi autentifikacije i ne prikazuje se u profilu. Potvrda e-adrese i obnova lozinke koriste e-poštu. Prijava pohranjuje sesiju u pregledniku. Aplikacija ograničava pristup privatnom profilu na pripadajući korisnički račun.",
       },
       {
-        title: "Konačne informacije o obradi",
-        text: "Vlasnik još treba potvrditi identitet i kontakt voditelja obrade, pravne osnove, rokove čuvanja, primatelje podataka i način ostvarivanja korisničkih prava. Ovaj nacrt ne utvrđuje te informacije.",
+        title: "Adresa i lokalna ponuda",
+        text: "Unesena adresa koristi se za određivanje grada i prikaz lokalne ponude. Kod prijavljenih korisnika adresa se šalje Google Mapsu putem Lovableove usluge povezivanja radi potvrde lokacije. Za goste se grad čita iz unosa bez Google potvrde. Odabrana adresa i grad nalaze se u adresi stranice te ih može vidjeti osoba kojoj podijelite tu poveznicu.",
+      },
+      {
+        title: "Primatelji i vanjske usluge",
+        text: "Lovable Cloud pruža hosting, pohranu profila i prijavu. Ako odaberete Google prijavu, Google provodi autentifikaciju, a Pokupi prima podatke potrebne za korisnički račun. Google Maps prima adresu radi geokodiranja. Google Fonts učitava font izravno u pregledniku; Google pri tome prima IP adresu, traženu adresu resursa i zaglavlja zahtjeva, uključujući podatke o pregledniku i stranici s koje zahtjev dolazi. Detalji pružatelja opisani su u njihovim pravilima privatnosti i dokumentaciji.",
+      },
+      {
+        title: "Pravne osnove i čuvanje",
+        text: "Podaci računa služe pružanju zatražene usluge, a tehnički podaci radu i zaštiti aplikacije. Konačne pravne osnove za svaku svrhu, procjenu legitimnog interesa gdje se primjenjuje, rokove čuvanja računa i zapisnika, ugovorne primatelje te eventualne međunarodne prijenose i zaštitne mjere pružatelj mora potvrditi prije stvarnog poslovanja. Za te kategorije ovdje se ne navode neprovjereni rokovi ni jamstva.",
+      },
+      {
+        title: "Vaša prava",
+        text: "Prema primjenjivim pravilima zaštite osobnih podataka možete zatražiti pristup i ispravak podataka te, kada su ispunjeni uvjeti, brisanje, ograničenje obrade, prenosivost ili uložiti prigovor. Ako se obrada temelji na privoli, možete je povući bez utjecaja na zakonitost prethodne obrade. Možete se obratiti Agenciji za zaštitu osobnih podataka (AZOP). Izravni kanal za zahtjeve pružatelju još treba dopuniti; adresa pružatelja navedena je na početku.",
+      },
+      {
+        title: "Izmjene pravila",
+        text: "Promjene načina obrade i nove funkcije potrebno je odraziti u ovim pravilima prije njihove primjene. Ovaj tekst opisuje trenutačnu probnu verziju i zahtijeva dopunu nepotvrđenih podataka.",
       },
     ],
   },
@@ -82,16 +77,28 @@ const content = {
     title: "Pravila kolačića",
     sections: [
       {
-        title: "Prijava i pohrana u pregledniku",
-        text: "Prijava koristi pohranu sesije u pregledniku kako bi račun ostao prijavljen. Ta pohrana nije isto što i prihvaćanje analitičkih ili oglašivačkih kolačića.",
+        title: "Pružatelj i svrha",
+        text: "Ova pravila odnose se na Pokupi, koji vodi Fluent Media Studio, Zavrtnica 17, 10 000 Zagreb, Hrvatska, s odgovornom osobom Vlatkom Levakom. Objašnjavaju kolačiće hostinga, pohranu sesije i statistiku posjeta.",
       },
       {
-        title: "Izbor korisnika",
-        text: "Klik na prijavu ili nastavak korištenja na ovoj stranici ne služi kao pristanak na neobavezne kolačiće.",
+        title: "Kolačići i lokalna pohrana",
+        text: "Kolačići su mali zapisi koje preglednik pohranjuje i šalje uz odgovarajuće zahtjeve. Lokalna pohrana preglednika druga je tehnologija: aplikacija je koristi za održavanje prijavljene sesije. To nije isto što i kolačić za oglašavanje ili prihvaćanje analitike.",
       },
       {
-        title: "Popis tehnologija",
-        text: "Prije konačne objave potrebno je pregledati tehnologije na objavljenoj stranici i dopuniti njihove nazive, svrhe, trajanja i mogućnosti upravljanja. Konačni popis još nije potvrđen.",
+        title: "Sesija prijave",
+        text: "Lovable Cloud prijava čuva podatke sesije u lokalnoj pohrani preglednika kako bi račun ostao prijavljen između otvaranja stranica. Odjava uklanja prijavljenu sesiju iz aplikacije. Rok važenja pristupnih podataka ovisi o postavkama usluge prijave; ovdje nije naveden neprovjeren rok.",
+      },
+      {
+        title: "Upravljanje u pregledniku",
+        text: "Pohranjene podatke stranice možete izbrisati ili ograničiti u postavkama preglednika. Time se možete odjaviti ili utjecati na rad prijave. Kolačić hostinga i lokalna pohrana sesije imaju različite svrhe; brisanje jedne vrste pohrane ne znači automatski brisanje korisničkog računa.",
+      },
+      {
+        title: "Privola i izbor",
+        text: "Klik na prijavu, nastavak kao gost ili pravnu poveznicu ne smatra se privolom za neobavezne kolačiće. Trenutačno nema zasebnog bannera koji prenosi izbor analitici. Signal Global Privacy Control utječe na bilježenje klikova kako je opisano u nastavku. Pravila o privoli razlikuju se prema zemlji; prije stvarnog poslovanja pružatelj treba provjeriti primjenjive obveze.",
+      },
+      {
+        title: "Vanjske usluge i izmjene",
+        text: "Google prijava i Google Maps koriste se samo za svoje opisane funkcije. Google Fonts učitava font iz preglednika; njegova API usluga ne postavlja ni bilježi kolačiće prema Googleovoj dokumentaciji. Više o podacima koje primaju te usluge navedeno je u pravilima privatnosti. Dodavanje novih tehnologija zahtijeva ažuriranje ovog popisa i procjenu potrebnih izbora korisnika.",
       },
     ],
   },
@@ -114,18 +121,9 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Pokupi</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{page.title}</h1>
         <aside className="my-7 rounded-2xl border border-border bg-secondary p-5 text-sm leading-6">
-          {kind === "impressum" ? (
-            <>
-              <strong>Podaci dostavljeni od vlasnika — čeka dopunu.</strong> Registarski i kontaktni
-              podaci još nisu potpuni. Impressum ne zamjenjuje uvjete korištenja ni pravila
-              privatnosti i kolačića.
-            </>
-          ) : (
-            <>
-              <strong>Nacrt — čeka potvrdu vlasnika.</strong> Ova stranica daje početne informacije
-              o aplikaciji i nije konačni pravni dokument.
-            </>
-          )}
+          <strong>Za trenutačnu probnu verziju Pokupija.</strong> Tekst je sastavljen iz podataka
+          pružatelja i funkcija aplikacije. Prije stvarnog poslovanja treba dopuniti pravni naziv,
+          OIB, izravni kontakt i nepotvrđene uvjete te provesti pravnu provjeru.
         </aside>
         <div className="space-y-8">
           {page.sections.map((section) => (
@@ -177,6 +175,27 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
                 prikazuju se u adresi stranice. Za prikaz fonta preglednik se povezuje s Google
                 Fonts, koji prima mrežni zahtjev. Konačne rokove čuvanja i detalje obrade tih usluga
                 vlasnik još treba potvrditi.
+              </p>
+              <p className="mt-3">
+                Dokumentacija pružatelja:{" "}
+                <a
+                  href="https://developers.google.com/fonts/faq/privacy"
+                  className="underline underline-offset-4"
+                >
+                  Google Fonts
+                </a>
+                ,{" "}
+                <a
+                  href="https://policies.google.com/privacy"
+                  className="underline underline-offset-4"
+                >
+                  Googleova pravila privatnosti
+                </a>{" "}
+                i{" "}
+                <a href="https://lovable.dev/privacy" className="underline underline-offset-4">
+                  Lovableova pravila privatnosti
+                </a>
+                .
               </p>
             </section>
           </div>

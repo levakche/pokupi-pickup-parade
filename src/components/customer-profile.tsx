@@ -66,7 +66,7 @@ export function CustomerProfile() {
   const isTopLevel = view === "account" || view === "settings" || view === "help" || view === "payments" || view === "addresses";
   const back = <Link to="/profil" search={isPaymentDetail ? { view: "payments" } : isTopLevel ? {} : isSettingDetail ? { view: "settings" } : { view: "account" }} aria-label={t(isPaymentDetail ? "Natrag na plaćanja" : isTopLevel ? "Natrag na profil" : isSettingDetail ? "Natrag na postavke" : "Natrag na račun")} className="flex size-11 items-center justify-center rounded-full bg-secondary text-primary"><ArrowLeft className="size-5" /></Link>;
   return (
-    <div className="min-h-screen bg-background pb-28 text-foreground">
+    <div className={`min-h-screen bg-background text-foreground ${view === "payment-card" ? "pb-10" : "pb-28"}`}>
       {!view && <div className="bg-primary text-primary-foreground"><div className="mx-auto max-w-3xl px-5 pb-10 pt-6 sm:px-8"><div className="flex justify-end"><Link to="/profil" search={{ view: "help" }} className="rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-5 py-3 text-sm font-semibold">{t("Pomoć")}</Link></div><p className="mt-8 text-3xl font-extrabold tracking-tight">{isSignedIn ? ` ${t("Bok")}, ${account?.name ?? "…"}!` : "Bok!"}</p></div></div>}
       <main className={view ? "mx-auto max-w-3xl px-5 py-6 sm:px-8" : "relative mx-auto -mt-5 max-w-3xl rounded-t-3xl bg-card px-5 pb-8 pt-7 sm:px-8"}>
         {profileError && <p role="alert" className="mb-4 text-sm text-destructive">{profileError}</p>}
@@ -94,7 +94,7 @@ export function CustomerProfile() {
         : view === "delete" ? <section className="space-y-5 text-sm leading-relaxed"><p>Za zahtjev za brisanje računa i osobnih podataka pošalji poruku s e-adrese svog računa. Samo otvaranje ove stranice ne briše podatke.</p><a href="mailto:info@fluentmedia.net?subject=Zahtjev%20za%20brisanje%20Pokupi%20ra%C4%8Duna" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">Pošalji zahtjev za brisanje</a><Link to="/pravila-privatnosti" className="block py-3 font-semibold text-primary">Pravila privatnosti</Link></section>
         : <section className="space-y-5 text-sm leading-relaxed"><h2 className="text-xl font-bold">Kako ti možemo pomoći?</h2><p>Za pitanja o Pokupi računu kontaktiraj nas e-poštom. Za naručenu hranu obrati se restoranu.</p><a href="mailto:info@fluentmedia.net" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">info@fluentmedia.net</a><Link to="/uvjeti-koristenja" className="block py-3 font-semibold text-primary">Uvjeti korištenja</Link></section>}
       </main>
-      <CustomerBottomNav active="profile" />
+      {view !== "payment-card" && <CustomerBottomNav active="profile" />}
     </div>
   );
 }

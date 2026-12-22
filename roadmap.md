@@ -95,3 +95,5 @@
 
 - [x] Apple Pay na Naplati: testno plaćanje iznosa košarice u pregledu, poruka na uređajima bez Apple Paya
 - [ ] Potvrda da se Appleov prozor otvara na iPhoneu u Safariju — čeka provjeru vlasnika; agentov preglednik nema Apple Pay
+
+- [x] Potvrđena narudžba se sprema u račun i prikazuje pod „U tijeku”, zatim u „Povijesti”

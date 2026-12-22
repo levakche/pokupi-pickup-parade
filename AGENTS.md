@@ -39,3 +39,5 @@ use the editor.
 - Saved cards use provider-hosted card fields with SetupIntents; the server derives the payment environment from the build token and checks ownership via userId metadata, so card data never touches app code and callers cannot pick environment or another user's card.
 
 - The cart is a tab-session context that stores only restaurant, dish and add-on ids; amounts are always recomputed from the menu, so stored browser data can never set a price.
+
+- Customer orders are written only by an authenticated server function with menu-derived amounts (customers have read-only access to their own rows); demo orders are flagged and never feed restaurant or commission data.

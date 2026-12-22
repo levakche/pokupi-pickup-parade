@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -20,7 +20,7 @@ import { useCustomerAddress } from "@/hooks/use-customer-address";
 import { useCustomerSession } from "@/hooks/use-customer-session";
 import { orderTotals, productCountLabel, type Cart, type OrderMode } from "@/lib/cart";
 import { createCartTestPayment } from "@/lib/cart-payments.functions";
-import { verifyDemoPayment } from "@/lib/demo-payments.functions";
+import { placeOrder } from "@/lib/orders.functions";
 import { publicPaymentError } from "@/lib/payment-methods";
 import { formatPrice } from "@/lib/demo-data";
 import { cardExpiry } from "@/lib/payment-methods";
@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
 const rowClass = "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-ring";
 const APPLE_PAY = "apple-pay";
 
-type Confirmation = { restaurant: string; mode: OrderMode; payment: string; total: string };
+type Confirmation = { code: string; restaurant: string; mode: OrderMode; payment: string; total: string };
+type PaymentChoice = { kind: "card"; label: string } | { kind: "apple_pay"; sessionId: string };
 
 export function CheckoutPage() {
   const { t, language } = useCustomerPreferences();
@@ -45,6 +46,8 @@ export function CheckoutPage() {
   const [note, setNote] = useState("");
   const [paying, setPaying] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const queryClient = useQueryClient();
+  const place = useServerFn(placeOrder);
 
   const confirmationDialog = (
     <Dialog open={confirmation !== null} onOpenChange={(open) => !open && setConfirmation(null)}>
@@ -58,12 +61,13 @@ export function CheckoutPage() {
             <DialogDescription>{t("Ovo je probna ponuda: ništa nije naplaćeno i restoran ne priprema hranu.")}</DialogDescription>
           </DialogHeader>
           <dl className="space-y-2 rounded-3xl bg-secondary p-5 text-left text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Narudžba")}</dt><dd className="font-bold">{confirmation.code}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Restoran")}</dt><dd className="font-semibold">{confirmation.restaurant}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Način preuzimanja")}</dt><dd className="font-semibold">{t(confirmation.mode === "delivery" ? "Dostava" : "Prikup u restoranu")}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Odabrani način plaćanja")}</dt><dd className="font-semibold">{confirmation.payment}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("Ukupno")}</dt><dd className="font-bold tabular-nums">{confirmation.total}</dd></div>
           </dl>
-          <Button asChild className="h-12 w-full rounded-full text-base font-bold"><Link to="/">{t("Natrag na početnu")}</Link></Button>
+          <Button asChild className="h-12 w-full rounded-full text-base font-bold"><Link to="/narudzbe" search={{ tab: "progress" }}>{t("Prati narudžbu")}</Link></Button>
         </DialogContent>
       )}
     </Dialog>
@@ -174,10 +178,13 @@ export function CheckoutPage() {
         </div>
       </div>
 
-      <PaymentSheet open={paying} onOpenChange={setPaying} total={total} cart={cart} mode={totals.mode} onConfirm={(payment) => {
-        setConfirmation({ restaurant: restaurant.name, mode: totals.mode, payment, total });
+      <PaymentSheet open={paying} onOpenChange={setPaying} total={total} cart={cart} mode={totals.mode} onConfirm={async (payment) => {
+        const result = await place({ data: { cart, mode: totals.mode, payment, ...(note.trim() && { note }), ...(totals.mode === "delivery" && address && { address }) } });
+        if ("error" in result) throw new Error(t(result.error));
+        setConfirmation({ code: result.code, restaurant: restaurant.name, mode: totals.mode, payment: payment.kind === "apple_pay" ? "Apple Pay" : payment.label, total });
         setPaying(false);
         clear();
+        void queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
       }} />
       {confirmationDialog}
     </div>
@@ -192,10 +199,9 @@ function applePayReady() {
   try { return Boolean(session?.canMakePayments?.()); } catch { return false; }
 }
 
-function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; total: string; cart: Cart; mode: OrderMode; onConfirm: (payment: string) => void }) {
+function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; total: string; cart: Cart; mode: OrderMode; onConfirm: (payment: PaymentChoice) => Promise<void> }) {
   const { t, language } = useCustomerPreferences();
   const createPayment = useServerFn(createCartTestPayment);
-  const verifyPayment = useServerFn(verifyDemoPayment);
   const [checkout, setCheckout] = useState<{ clientSecret: string; sessionId: string; stripe: ReturnType<typeof loadStripe> } | null>(null);
   const applePay = useMutation({ mutationFn: async () => {
     if (!paymentToken?.startsWith("pk_test_")) throw new Error(t("Plaćanje Apple Payem uključit će se sa stvarnom ponudom restorana."));
@@ -204,13 +210,7 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
     if ("error" in result) throw new Error(publicPaymentError(result.error));
     setCheckout({ ...result, stripe: loadStripe(paymentToken) });
   } });
-  const verify = useMutation({ mutationFn: async (sessionId: string) => {
-    const result = await verifyPayment({ data: { sessionId } });
-    if ("error" in result) throw new Error(publicPaymentError(result.error));
-    if (!result.paid) throw new Error(t("Plaćanje još nije potvrđeno. Provjeri ponovno."));
-    setCheckout(null);
-    onConfirm("Apple Pay");
-  } });
+  const verify = useMutation({ mutationFn: async (payment: PaymentChoice) => { await onConfirm(payment); setCheckout(null); } });
   const close = (next: boolean) => { if (!next) { setCheckout(null); applePay.reset(); verify.reset(); } onOpenChange(next); };
   const list = useServerFn(listPaymentMethods);
   const [choice, setChoice] = useState("");
@@ -243,8 +243,8 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
         {checkout ? (
           <div className="mt-4 space-y-4">
             <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t("Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje.")}</p>
-            <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate(checkout.sessionId) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
-            <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate(checkout.sessionId)}>{t("Provjeri status plaćanja")}</Button>
+            <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate({ kind: "apple_pay", sessionId: checkout.sessionId }) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
+            <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate({ kind: "apple_pay", sessionId: checkout.sessionId })}>{t("Provjeri status plaćanja")}</Button>
             {verify.error && <p role="alert" className="text-sm text-destructive">{verify.error.message}</p>}
           </div>
         ) : (<>
@@ -264,8 +264,8 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
           <ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" />
         </Link>
         <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(selected === APPLE_PAY ? "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje." : "Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
-        <button type="button" disabled={!paymentLabel || applePay.isPending} onClick={() => (selected === APPLE_PAY ? applePay.mutate() : onConfirm(paymentLabel))} className={`${cartActionClass} mt-4 w-full`}>{applePay.isPending ? t("Otvaram plaćanje…") : selected === APPLE_PAY ? `${t("Plati Apple Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
-        {applePay.error && <p role="alert" className="mt-3 text-sm text-destructive">{applePay.error.message}</p>}
+        <button type="button" disabled={!paymentLabel || applePay.isPending || verify.isPending} onClick={() => (selected === APPLE_PAY ? applePay.mutate() : verify.mutate({ kind: "card", label: paymentLabel }))} className={`${cartActionClass} mt-4 w-full`}>{verify.isPending ? t("Spremam narudžbu…") : applePay.isPending ? t("Otvaram plaćanje…") : selected === APPLE_PAY ? `${t("Plati Apple Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
+        {(applePay.error ?? verify.error) && <p role="alert" className="mt-3 text-sm text-destructive">{(applePay.error ?? verify.error)?.message}</p>}
 
         </>)}
       </SheetContent>

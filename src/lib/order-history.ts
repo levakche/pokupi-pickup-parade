@@ -7,6 +7,8 @@ export type PastOrder = {
   items: { name: string; quantity: number; priceCents: number }[];
   fees: { label: string; cents: number }[];
   fulfillment: { type: "pickup" } | { type: "delivery"; from: string; to: string };
+  statusLabel?: string;
+  totalLabel?: string;
 };
 
 // Illustrative orders only, not a customer's transaction history.

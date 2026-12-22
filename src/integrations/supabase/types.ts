@@ -71,6 +71,78 @@ export type Database = {
           },
         ]
       }
+      customer_orders: {
+        Row: {
+          code: string
+          created_at: string
+          delivery_address: string | null
+          delivery_cents: number
+          id: string
+          is_demo: boolean
+          items: NonNullable<Json>
+          mode: string
+          note: string | null
+          payment_label: string
+          payment_session_id: string | null
+          restaurant_address: string
+          restaurant_id: string
+          restaurant_name: string
+          status: string
+          subtotal_cents: number
+          total_cents: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_cents?: number
+          id?: string
+          is_demo?: boolean
+          items: NonNullable<Json>
+          mode: string
+          note?: string | null
+          payment_label: string
+          payment_session_id?: string | null
+          restaurant_address: string
+          restaurant_id: string
+          restaurant_name: string
+          status?: string
+          subtotal_cents: number
+          total_cents: number
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_cents?: number
+          id?: string
+          is_demo?: boolean
+          items?: NonNullable<Json>
+          mode?: string
+          note?: string | null
+          payment_label?: string
+          payment_session_id?: string | null
+          restaurant_address?: string
+          restaurant_id?: string
+          restaurant_name?: string
+          status?: string
+          subtotal_cents?: number
+          total_cents?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active_address_id: string | null

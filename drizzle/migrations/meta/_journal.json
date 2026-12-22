@@ -43,6 +43,13 @@
       "when": 1797946262165,
       "tag": "0005_address_book_policy_efficiency",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797950157327,
+      "tag": "0006_customer_orders",
+      "breakpoints": true
     }
   ]
 }

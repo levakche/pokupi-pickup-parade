@@ -240,6 +240,16 @@ const english: Record<string, string> = {
   "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje.": "Test mode: Apple Pay opens Apple's real payment window, but no money is charged.",
   "Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje.": "Test payment: tap the Apple Pay button at the top of the form. No money is charged.",
   "Provjeri status plaćanja": "Check payment status",
+  "Spremam narudžbu…": "Saving order…",
+  "Narudžbu nije moguće spremiti. Pokušaj ponovno.": "The order could not be saved. Please try again.",
+  "Prati narudžbu": "Track order",
+  "Narudžbe u tijeku": "Orders in progress",
+  "Prijavi se da vidiš svoje narudžbe.": "Sign in to see your orders.",
+  "Učitavam narudžbe…": "Loading orders…",
+  "Narudžbe nije moguće učitati. Pokušaj ponovno.": "Orders could not be loaded. Please try again.",
+  "Trenutačno nemaš narudžbi u tijeku.": "You have no orders in progress right now.",
+  "Probna narudžba": "Demo order",
+  "Probna ponuda: restoran ne priprema ovu narudžbu.": "Demo menu: the restaurant is not preparing this order.",
 };
 const PreferencesContext = createContext({ language: "hr", appearance: "light", t: (text: string) => text });
 export const useCustomerPreferences = () => useContext(PreferencesContext);

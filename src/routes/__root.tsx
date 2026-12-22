@@ -153,6 +153,8 @@ function RootComponent() {
         queryClient.removeQueries({ queryKey: ["customer-preferences"] });
         void queryClient.cancelQueries({ queryKey: ["customer-addresses"] });
         queryClient.removeQueries({ queryKey: ["customer-addresses"] });
+        void queryClient.cancelQueries({ queryKey: ["customer-orders"] });
+        queryClient.removeQueries({ queryKey: ["customer-orders"] });
         void queryClient.cancelQueries({ queryKey: ["saved-address"] });
         queryClient.removeQueries({ queryKey: ["saved-address"] });
         void queryClient.cancelQueries({ queryKey: ["address-suggestions"] });

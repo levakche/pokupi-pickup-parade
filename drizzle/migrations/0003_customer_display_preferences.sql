@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN app_language text NOT NULL DEFAULT 'hr' CHECK (app_language IN ('hr','en')), ADD COLUMN app_appearance text NOT NULL DEFAULT 'light' CHECK (app_appearance IN ('light','dark'));

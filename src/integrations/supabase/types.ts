@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          app_appearance: string
+          app_language: string
           display_name: string
           id: string
           saved_address: string | null
@@ -23,12 +25,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          app_appearance?: string
+          app_language?: string
           display_name?: string
           id: string
           saved_address?: string | null
           saved_city?: string | null
         }
         Update: {
+          app_appearance?: string
+          app_language?: string
           display_name?: string
           id?: string
           saved_address?: string | null

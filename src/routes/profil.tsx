@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { CustomerProfile } from "@/components/customer-profile";
 
 export const Route = createFileRoute("/profil")({
+  validateSearch: z.object({ view: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Moj profil | Pokupi" },

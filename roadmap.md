@@ -62,3 +62,9 @@
 
 - [x] Kartice U tijeku / Povijest i detalji probnih narudžbi s plaćanjem, naknadama i dostavom ili prikupom
 - [x] Testovi i mobilna provjera povijesti i detalja narudžbi
+
+- [x] Profil prema referenci i zaseban prikaz Računa s povezanim postojećim mogućnostima
+- [x] Mobilna provjera Profila, Računa i poveznica
+
+- [x] Postavke jezika hrvatski/engleski i bijelog/crnog izgleda spremljene u korisničkom računu
+- [x] Provjera očuvanja zelene boje i testovi spremanja postavki; stvarni račun nije mijenjan

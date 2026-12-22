@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getSavedAddress } from "@/lib/location.functions";
 import { AddressEntry } from "@/components/address-entry";
+import { useCustomerPreferences } from "@/components/customer-preferences";
 import { foodPages } from "@/lib/food-categories";
 
 import { ArrowRight } from "lucide-react";
@@ -36,6 +37,7 @@ const suggestions = [
 ];
 
 export function CustomerHome() {
+  const { t } = useCustomerPreferences();
   const isSignedIn = useCustomerSession();
   const { city = "", address: savedAddress = "" } = getRouteApi("/").useSearch();
   const navigate = useNavigate({ from: "/" });
@@ -94,7 +96,7 @@ export function CustomerHome() {
               )}
             </div>
             <h1 className="mt-6 text-center text-xl font-extrabold tracking-tight sm:text-3xl">
-              Što ti se danas jede?
+              {t("Što ti se danas jede?")}
             </h1>
             <div
               id="kategorije"
@@ -141,7 +143,7 @@ export function CustomerHome() {
           aria-labelledby="suggestions-title"
         >
           <h2 id="suggestions-title" className="text-xl font-extrabold tracking-tight sm:text-3xl">
-            Nešto baš za tebe
+            {t("Nešto baš za tebe")}
           </h2>
           <div className="mt-5 grid grid-cols-4 gap-3 sm:mt-7 sm:gap-6">
             {suggestions.map((food) => (
@@ -179,10 +181,10 @@ export function CustomerHome() {
           >
             <span className="relative z-10 max-w-[70%]">
               <span className="block text-lg font-extrabold tracking-tight sm:text-2xl">
-                Dobar obrok. Bez čekanja.
+                {t("Dobar obrok. Bez čekanja.")}
               </span>
               <span className="mt-2 block text-xs leading-5 text-muted-foreground sm:text-sm">
-                Naruči unaprijed i pokupi kad ti odgovara.
+                {t("Naruči unaprijed i pokupi kad ti odgovara.")}
               </span>
             </span>
             <span className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">

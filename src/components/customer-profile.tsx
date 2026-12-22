@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomerSession } from "@/hooks/use-customer-session";
-import { Bell, ChevronRight, CircleHelp, LogIn, MapPin, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, ChevronRight, CircleHelp, FileText, LockKeyhole, LogOut, Mail, MapPin, ReceiptText, ShieldCheck, Smartphone, Settings2, Trash2, UserRound } from "lucide-react";
+
 
 import { CustomerBottomNav } from "@/components/customer-shell";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { CustomerSettings, useCustomerPreferences } from "@/components/customer-preferences";
+
 
 export function CustomerProfile() {
-  const [notifications, setNotifications] = useState(true);
+  const { t } = useCustomerPreferences();
+  const { view } = getRouteApi("/profil").useSearch();
   const isSignedIn = useCustomerSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -54,91 +56,35 @@ export function CustomerProfile() {
     await navigate({ to: "/auth", replace: true });
   }
 
+  const rowClass = "flex min-h-20 w-full items-center gap-4 border-b border-border/60 py-5 text-left text-base transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring";
+  const back = <Link to="/profil" search={view === "account" || view === "settings" || view === "help" ? {} : { view: "account" }} aria-label={t(view === "account" || view === "settings" || view === "help" ? "Natrag na profil" : "Natrag na račun")} className="flex size-11 items-center justify-center rounded-full bg-secondary text-primary"><ArrowLeft className="size-5" /></Link>;
   return (
-    <div className="min-h-screen pb-24 md:pb-0">
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-          Tvoj profil
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-bold">Tvoj račun</h1>
-        <div className="mt-8 rounded-3xl border border-border/70 bg-card p-5 shadow-soft sm:p-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-              <UserRound className="h-8 w-8" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold">
-                {account?.name ?? (isSignedIn ? "Učitavanje profila…" : "Gost")}
-              </h2>
-              <p className="text-sm text-muted-foreground">{account?.email ?? ""}</p>
-              <span className="mt-2 inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                {isSignedIn ? "Korisnički račun" : "Prijavi se za svoj profil"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {profileError && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            {profileError}
-          </p>
-        )}
-        <div className="mt-6 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
-          <div className="flex items-center gap-4 border-b border-border p-5">
-            <MapPin className="h-5 w-5 shrink-0 text-primary" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Ponuda prema adresi</p>
-              <p className="text-sm text-muted-foreground">Adresu odaberi na početnoj stranici</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 p-5">
-            <Bell className="h-5 w-5 shrink-0 text-primary" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Obavijesti o narudžbi</p>
-              <p className="text-sm text-muted-foreground">Primljeno, priprema se i spremno</p>
-            </div>
-            <Switch
-              checked={notifications}
-              onCheckedChange={(checked) => {
-                setNotifications(checked);
-                toast.success(checked ? "Obavijesti su uključene" : "Obavijesti su isključene");
-              }}
-              aria-label="Obavijesti o narudžbi"
-            />
-          </div>
-        </div>
-
-        <div className="mt-6 space-y-3">
-          {isSignedIn ? (
-            <Button
-              onClick={() => void signOut()}
-              variant="outline"
-              className="h-14 w-full rounded-2xl"
-            >
-              Odjava
-            </Button>
-          ) : (
-            <Button
-              asChild
-              variant="outline"
-              className="h-14 w-full justify-between rounded-2xl bg-card px-5"
-            >
-              <Link to="/auth">
-                <span className="flex items-center gap-3">
-                  <LogIn className="h-5 w-5 text-primary" /> Prijava
-                </span>
-                <ChevronRight className="h-5 w-5" />
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            className="h-14 w-full justify-start gap-3 rounded-2xl bg-card px-5"
-            onClick={() => toast.info("Pomoć će biti dostupna u sljedećoj verziji.")}
-          >
-            <CircleHelp className="h-5 w-5 text-primary" /> Pomoć i podrška
-          </Button>
-        </div>
+    <div className="min-h-screen bg-background pb-28 text-foreground">
+      {!view && <div className="bg-primary text-primary-foreground"><div className="mx-auto max-w-3xl px-5 pb-10 pt-6 sm:px-8"><div className="flex justify-end"><Link to="/profil" search={{ view: "help" }} className="rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-5 py-3 text-sm font-semibold">{t("Pomoć")}</Link></div><p className="mt-8 text-3xl font-extrabold tracking-tight">{isSignedIn ? ` ${t("Bok")}, ${account?.name ?? "…"}!` : "Bok!"}</p></div></div>}
+      <main className={view ? "mx-auto max-w-3xl px-5 py-6 sm:px-8" : "relative mx-auto -mt-5 max-w-3xl rounded-t-3xl bg-card px-5 pb-8 pt-7 sm:px-8"}>
+        {profileError && <p role="alert" className="mb-4 text-sm text-destructive">{profileError}</p>}
+        {view && <div className="mb-7 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">{back}<h1 className="text-center text-xl font-bold">{view === "settings" ? t("Postavke aplikacije") : view === "account" ? t("Račun") : view === "phone" ? "Telefonski broj" : view === "invoice" ? "Podaci za račun" : view === "delete" ? "Brisanje računa i podataka" : "Pomoć i podrška"}</h1></div>}
+        {!isSignedIn ? <div className="py-8"><h1 className="text-3xl font-bold">Tvoj profil</h1><p className="mt-3 text-muted-foreground">Prijavi se za upravljanje svojim računom.</p><Button asChild className="mt-6 min-h-12 rounded-full"><Link to="/auth">{t("Prijava")}</Link></Button></div> : !view ? <>
+          <h1 className="text-3xl font-extrabold">{t("Profil")}</h1>
+          <Link to="/narudzbe" search={{ tab: "history" }} className={rowClass}><ReceiptText className="size-6 shrink-0" /><span className="flex-1">{t("Povijest narudžbi")}</span><span className="rounded-full bg-secondary px-3 py-2 text-xs font-semibold">{t("Prikaži")}</span></Link>
+          <Link to="/profil" search={{ view: "account" }} className={rowClass}><UserRound className="size-6 shrink-0" /><span className="flex-1">{t("Račun")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/" className={rowClass}><MapPin className="size-6 shrink-0" /><span className="flex-1">{t("Moja adresa")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/pravila-privatnosti" className={rowClass}><ShieldCheck className="size-6 shrink-0" /><span className="flex-1">{t("Privatnost")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/profil" search={{ view: "settings" }} className={rowClass}><Settings2 className="size-6 shrink-0" /><span className="flex-1">{t("Postavke aplikacije")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/profil" search={{ view: "help" }} className={rowClass}><CircleHelp className="size-6 shrink-0" /><span className="flex-1">{t("Pomoć i podrška")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+        </> : view === "account" ? <>
+          <div className={rowClass}><UserRound className="size-6 shrink-0" /><span className="min-w-0 break-words font-semibold">{account?.name ?? "Učitavanje profila…"}</span></div>
+          <div className={rowClass}><Mail className="size-6 shrink-0" /><span className="min-w-0 break-all font-semibold">{account?.email ?? "Učitavanje e-adrese…"}</span></div>
+          <Link to="/forgot-password" className={rowClass}><LockKeyhole className="size-6 shrink-0" /><span className="flex-1">{t("Promijeni lozinku")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/profil" search={{ view: "phone" }} className={rowClass}><Smartphone className="size-6 shrink-0" /><span className="flex-1">{t("Telefonski broj")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/profil" search={{ view: "invoice" }} className={rowClass}><FileText className="size-6 shrink-0" /><span className="flex-1">{t("Podaci za račun")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/pravila-privatnosti" className={rowClass}><ShieldCheck className="size-6 shrink-0" /><span className="flex-1">{t("Upravljanje privatnošću")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <Link to="/profil" search={{ view: "delete" }} className={rowClass}><Trash2 className="size-6 shrink-0" /><span className="flex-1">{t("Izbriši moj račun i podatke")}</span><ChevronRight className="size-5 text-muted-foreground" /></Link>
+          <button type="button" onClick={() => void signOut()} className={rowClass}><LogOut className="size-6 shrink-0" /><span>{t("Odjava")}</span></button>
+        </> : view === "settings" ? <CustomerSettings /> : view === "invoice" ? <section className="space-y-5 text-sm leading-relaxed"><p>Za račun za hranu obrati se restoranu iz kojeg si naručio. Stvarno izdavanje računa i plaćanje još nisu uključeni u Pokupi.</p><p>Spremanje osobnih ili poslovnih podataka za račun još nije dostupno. Podatke s priložene slike ne koristimo kao podatke svih korisnika.</p><a href="mailto:info@fluentmedia.net?subject=Podaci%20za%20ra%C4%8Dun%20Pokupi" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">Kontakt za pitanja o računu</a></section>
+        : view === "phone" ? <section className="space-y-5 text-sm leading-relaxed"><p>Promjena i potvrda telefonskog broja još nisu omogućene. Tvoj račun trenutačno koristi e-adresu za prijavu i obnovu lozinke.</p><Link to="/profil" search={{ view: "account" }} className="inline-flex min-h-12 items-center font-semibold text-primary">Povratak na račun</Link></section>
+        : view === "delete" ? <section className="space-y-5 text-sm leading-relaxed"><p>Za zahtjev za brisanje računa i osobnih podataka pošalji poruku s e-adrese svog računa. Samo otvaranje ove stranice ne briše podatke.</p><a href="mailto:info@fluentmedia.net?subject=Zahtjev%20za%20brisanje%20Pokupi%20ra%C4%8Duna" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">Pošalji zahtjev za brisanje</a><Link to="/pravila-privatnosti" className="block py-3 font-semibold text-primary">Pravila privatnosti</Link></section>
+        : <section className="space-y-5 text-sm leading-relaxed"><h2 className="text-xl font-bold">Kako ti možemo pomoći?</h2><p>Za pitanja o Pokupi računu kontaktiraj nas e-poštom. Za naručenu hranu obrati se restoranu.</p><a href="mailto:info@fluentmedia.net" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">info@fluentmedia.net</a><Link to="/uvjeti-koristenja" className="block py-3 font-semibold text-primary">Uvjeti korištenja</Link></section>}
       </main>
       <CustomerBottomNav active="profile" />
     </div>

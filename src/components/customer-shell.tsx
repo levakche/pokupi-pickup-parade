@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
+import { useCustomerPreferences } from "@/components/customer-preferences";
 import { useCustomerAddress } from "@/hooks/use-customer-address";
 
 export function CustomerHeader({
@@ -126,6 +127,7 @@ export function CustomerHeader({
 
 export function CustomerBottomNav({ active }: { active: "home" | "discover" | "orders" | "profile" }) {
   const isSignedIn = useCustomerSession();
+  const { t } = useCustomerPreferences();
   const { city, address } = useCustomerAddress();
   const items = [
     { id: "home", label: "Početna", to: "/", icon: Home },
@@ -158,7 +160,7 @@ export function CustomerBottomNav({ active }: { active: "home" | "discover" | "o
               )}
             >
               <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 1.8} />
-              {item.label}
+              {t(item.label)}
             </Link>
           );
         })}

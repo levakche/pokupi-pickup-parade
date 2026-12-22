@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerSessionContext } from "@/hooks/use-customer-session";
+import { CustomerPreferencesProvider } from "@/components/customer-preferences";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 // Read once when the page loads, before the sign-in client consumes the address: an invitation
@@ -147,6 +148,8 @@ function RootComponent() {
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        void queryClient.cancelQueries({ queryKey: ["customer-preferences"] });
+        queryClient.removeQueries({ queryKey: ["customer-preferences"] });
         void queryClient.cancelQueries({ queryKey: ["saved-address"] });
         queryClient.removeQueries({ queryKey: ["saved-address"] });
         void queryClient.cancelQueries({ queryKey: ["address-suggestions"] });
@@ -169,7 +172,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <CustomerSessionContext.Provider value={isSignedIn}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <CustomerPreferencesProvider><Outlet /></CustomerPreferencesProvider>
       </CustomerSessionContext.Provider>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

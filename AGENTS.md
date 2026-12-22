@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Google Maps address lookups run only in authenticated server functions via the connector gateway; use debounced, bounded autocomplete with per-interaction session tokens and Query caching; resolve the selected address only on explicit save to limit billable calls.
+- Customer display preferences use an authenticated profile-backed Query provider and a separate neutral-surface theme class, so preferences persist without changing the brand green or the existing admin dark theme.

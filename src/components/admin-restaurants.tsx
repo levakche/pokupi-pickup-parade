@@ -20,7 +20,7 @@ import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodEn
 
 export type AdminTab = "pregled" | "restorani" | "isplate" | "prijave";
 export type AdminSearch = { tab: AdminTab; restoran?: string; razdoblje?: string };
-type Restaurant = { id: string; name: string; cuisine: string; address: string; is_frozen: boolean };
+type Restaurant = { id: string; name: string; cuisine: string; address: string; is_frozen: boolean; contact_email: string | null };
 type PayoutRow = { restaurant: Restaurant; period: string; orders: number; grossCents: number; paidAt: string | null };
 
 const ALL = "sve";
@@ -30,7 +30,7 @@ const percent = (rate: number) => `${Math.round(rate * 100)} %`;
 // Restaurants and their payouts; the database returns them only to an admin.
 function useAdminData() {
   const restaurants = useQuery({ queryKey: ["admin", "restaurants"], queryFn: async (): Promise<Restaurant[]> => {
-    const { data, error } = await supabase.rpc("admin_list_restaurants");
+    const { data, error } = await supabase.rpc("admin_restaurants");
     if (error) throw new Error("Restorane trenutno nije moguće učitati.");
     return data;
   } });
@@ -155,7 +155,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
   const [exporting, setExporting] = useState<Restaurant | null>(null);
   const create = useServerFn(createRestaurant);
   const freeze = useServerFn(setRestaurantFrozen);
-  const createMutation = useMutation({ mutationFn: (input: { name: string; cuisine: string; street: string; city: string }) => create({ data: input }), onError: saveFailed, onSuccess: async (result) => { if (await settle(result, "Restoran je dodan")) setCreating(false); } });
+  const createMutation = useMutation({ mutationFn: (input: { name: string; cuisine: string; email: string; street: string; city: string }) => create({ data: input }), onError: saveFailed, onSuccess: async (result) => { if (await settle(result, "Restoran je dodan, poveznica za lozinku je poslana")) setCreating(false); } });
   const freezeMutation = useMutation({ mutationFn: (input: { id: string; frozen: boolean }) => freeze({ data: input }), onError: saveFailed, onSuccess: async (result, input) => { await settle(result, input.frozen ? "Restoran je zamrznut" : "Restoran je ponovno aktivan"); setFreezing(null); } });
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -163,7 +163,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
     const form = new FormData(event.currentTarget);
     const value = (name: string) => String(form.get(name) ?? "").trim();
     if (value("street").includes(",") || value("city").includes(",")) { toast.error("Ulicu i grad upišite bez zareza."); return; }
-    createMutation.mutate({ name: value("name"), cuisine: value("cuisine"), street: value("street"), city: value("city") });
+    createMutation.mutate({ name: value("name"), cuisine: value("cuisine"), email: value("email"), street: value("street"), city: value("city") });
   }
 
   return (
@@ -186,7 +186,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
                 {data.restaurants.map((restaurant) => (
                   <tr key={restaurant.id}>
                     <td className="px-5 py-4"><button type="button" onClick={() => setExporting(restaurant)} className="flex min-h-11 items-center gap-2 rounded-xl text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"><FileSpreadsheet className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{restaurant.name}</button>{restaurant.cuisine && <p className="text-xs text-muted-foreground">{restaurant.cuisine}</p>}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{restaurant.address}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{restaurant.address}{restaurant.contact_email && <span className="block break-all text-xs">{restaurant.contact_email}</span>}</td>
                     <td className="px-5 py-4"><StatusBadge tone={restaurant.is_frozen ? "off" : "good"}>{restaurant.is_frozen ? "Zamrznut" : "Aktivan"}</StatusBadge></td>
                     <td className="px-5 py-4">
                       <div className="flex gap-2">
@@ -206,15 +206,16 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Novi restoran</DialogTitle><DialogDescription>Restoran se odmah pojavljuje u popisu i u isplatama tekućeg razdoblja.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Novi restoran</DialogTitle><DialogDescription>Restoran na upisanu e-adresu dobiva poveznicu za kreiranje lozinke i tim se računom prijavljuje u svoj prostor.</DialogDescription></DialogHeader>
           <form onSubmit={submit} className="grid gap-4">
             <div className="grid gap-2"><Label htmlFor="restaurant-name">Naziv restorana</Label><Input id="restaurant-name" name="name" required minLength={2} maxLength={80} autoComplete="off" /></div>
+            <div className="grid gap-2"><Label htmlFor="restaurant-email">E-adresa restorana</Label><Input id="restaurant-email" name="email" type="email" required maxLength={254} autoComplete="off" /></div>
             <div className="grid gap-2"><Label htmlFor="restaurant-cuisine">Vrsta kuhinje</Label><Input id="restaurant-cuisine" name="cuisine" maxLength={80} autoComplete="off" /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2"><Label htmlFor="restaurant-street">Ulica i broj</Label><Input id="restaurant-street" name="street" required minLength={2} maxLength={120} autoComplete="off" /></div>
               <div className="grid gap-2"><Label htmlFor="restaurant-city">Grad</Label><Input id="restaurant-city" name="city" required minLength={2} maxLength={60} autoComplete="off" /></div>
             </div>
-            <Button type="submit" disabled={createMutation.isPending} className="rounded-2xl">{createMutation.isPending ? "Spremam…" : "Dodaj restoran"}</Button>
+            <Button type="submit" disabled={createMutation.isPending} className="rounded-2xl">{createMutation.isPending ? "Šaljem pozivnicu…" : "Dodaj restoran i pošalji poveznicu"}</Button>
           </form>
         </DialogContent>
       </Dialog>

@@ -256,28 +256,34 @@ export type Database = {
       restaurants: {
         Row: {
           address: string
+          contact_email: string | null
           created_at: string
           cuisine: string
           id: string
           is_frozen: boolean
           name: string
+          owner_user_id: string | null
         }
         ComputedFields: never
         Insert: {
           address: string
+          contact_email?: string | null
           created_at?: string
           cuisine?: string
           id?: string
           is_frozen?: boolean
           name: string
+          owner_user_id?: string | null
         }
         Update: {
           address?: string
+          contact_email?: string | null
           created_at?: string
           cuisine?: string
           id?: string
           is_frozen?: boolean
           name?: string
+          owner_user_id?: string | null
         }
         Relationships: []
       }
@@ -324,6 +330,17 @@ export type Database = {
         Returns: {
           code: string
           subtotal_cents: number
+        }[]
+      }
+      admin_restaurants: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          contact_email: string
+          cuisine: string
+          id: string
+          is_frozen: boolean
+          name: string
         }[]
       }
       has_role: {

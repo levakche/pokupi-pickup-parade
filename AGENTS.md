@@ -29,5 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Google Maps address lookups run only in authenticated server functions via the connector gateway; use debounced, bounded autocomplete with per-interaction session tokens and Query caching; resolve the selected address only on explicit save to limit billable calls.
+- Google Maps address lookups run only in authenticated server functions via the connector gateway; use debounced, bounded autocomplete with per-interaction session tokens and Query caching; resolve selected addresses only on explicit Continue/Confirm actions before saving details to limit billable calls.
 - Customer display preferences use an authenticated profile-backed Query provider and a separate neutral-surface theme class, so preferences persist without changing the brand green or the existing admin dark theme.
+
+- Address-book saves and selection update the profile’s active address atomically through security-invoker database functions; all address reads and writes stay owner-scoped.

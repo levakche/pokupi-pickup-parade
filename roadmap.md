@@ -72,3 +72,8 @@
 - [x] Dopuniti engleski prijevod Otkrij i Narudžbi te provjeriti oba jezika i detalje narudžbe
 
 - [x] Postavke kao popis te zasebni Jezik i Izgled s karticama odabira; provjera povratka i spremanja
+
+- [x] Novi odabir adrese s Google kartom, pretragom i više privatnih spremljenih adresa
+- [x] Detalji adrese, vrsta zgrade i provjera odabira i uređivanja bez stvarnih Google poziva
+
+- [ ] Google karta, lokacija uređaja i potvrda nove Google adrese — čeka provjeru korisnika u pregledu; sandbox ne podržava stvarne Google provjere

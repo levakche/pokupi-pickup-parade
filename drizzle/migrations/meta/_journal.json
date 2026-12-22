@@ -29,6 +29,20 @@
       "when": 1797945055797,
       "tag": "0003_customer_display_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797946135366,
+      "tag": "0004_customer_address_book",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797946262165,
+      "tag": "0005_address_book_policy_efficiency",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getSavedAddress } from "@/lib/location.functions";
+import { CustomerAddressPicker } from "@/components/customer-address-picker";
 import { AddressEntry } from "@/components/address-entry";
 import { useCustomerPreferences } from "@/components/customer-preferences";
 import { foodPages } from "@/lib/food-categories";
@@ -83,7 +84,7 @@ export function CustomerHome() {
             <div className="mx-auto max-w-md">
               {isSignedIn ? (
                 <CustomerAddressHeader address={selectedAddress} open={addressOpen} onOpenChange={setAddressOpen}>
-                  <AddressEntry signedIn initialAddress={savedAddress} onSave={(value, chosenAddress) => { chooseCity(value, chosenAddress); setAddressOpen(false); }} />
+                  <CustomerAddressPicker address={savedAddress} onSave={(value, chosenAddress) => { chooseCity(value, chosenAddress); setAddressOpen(false); }} />
                 </CustomerAddressHeader>
               ) : (
                 <AddressEntry signedIn={false} initialAddress={savedAddress} onSave={chooseCity} />

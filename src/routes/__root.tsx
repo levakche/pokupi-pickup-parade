@@ -150,6 +150,8 @@ function RootComponent() {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
         void queryClient.cancelQueries({ queryKey: ["customer-preferences"] });
         queryClient.removeQueries({ queryKey: ["customer-preferences"] });
+        void queryClient.cancelQueries({ queryKey: ["customer-addresses"] });
+        queryClient.removeQueries({ queryKey: ["customer-addresses"] });
         void queryClient.cancelQueries({ queryKey: ["saved-address"] });
         queryClient.removeQueries({ queryKey: ["saved-address"] });
         void queryClient.cancelQueries({ queryKey: ["address-suggestions"] });

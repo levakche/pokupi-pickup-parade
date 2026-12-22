@@ -1,0 +1,1 @@
+ALTER POLICY "Own addresses" ON public.customer_addresses USING ((select auth.uid())=user_id) WITH CHECK ((select auth.uid())=user_id);

@@ -14,8 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      customer_addresses: {
+        Row: {
+          address: string
+          building_type: string
+          city: string
+          created_at: string
+          door: string
+          floor: string
+          id: string
+          label: string
+          latitude: number | null
+          located_at: string | null
+          longitude: number | null
+          notes: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          building_type?: string
+          city: string
+          created_at?: string
+          door?: string
+          floor?: string
+          id?: string
+          label?: string
+          latitude?: number | null
+          located_at?: string | null
+          longitude?: number | null
+          notes?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          building_type?: string
+          city?: string
+          created_at?: string
+          door?: string
+          floor?: string
+          id?: string
+          label?: string
+          latitude?: number | null
+          located_at?: string | null
+          longitude?: number | null
+          notes?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_addresses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          active_address_id: string | null
           app_appearance: string
           app_language: string
           display_name: string
@@ -25,6 +83,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_address_id?: string | null
           app_appearance?: string
           app_language?: string
           display_name?: string
@@ -33,6 +92,7 @@ export type Database = {
           saved_city?: string | null
         }
         Update: {
+          active_address_id?: string | null
           app_appearance?: string
           app_language?: string
           display_name?: string
@@ -72,6 +132,54 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      save_address_details: {
+        Args: { p_data: Json; p_id: string }
+        Returns: {
+          address: string
+          building_type: string
+          city: string
+          created_at: string
+          door: string
+          floor: string
+          id: string
+          label: string
+          latitude: number | null
+          located_at: string | null
+          longitude: number | null
+          notes: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customer_addresses"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      select_saved_address: {
+        Args: { p_id: string }
+        Returns: {
+          address: string
+          building_type: string
+          city: string
+          created_at: string
+          door: string
+          floor: string
+          id: string
+          label: string
+          latitude: number | null
+          located_at: string | null
+          longitude: number | null
+          notes: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customer_addresses"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

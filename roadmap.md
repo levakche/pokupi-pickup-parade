@@ -97,3 +97,8 @@
 - [ ] Potvrda da se Appleov prozor otvara na iPhoneu u Safariju — čeka provjeru vlasnika; agentov preglednik nema Apple Pay
 
 - [x] Potvrđena narudžba se sprema u račun i prikazuje pod „U tijeku”, zatim u „Povijesti”
+
+## Naručivanje gosta
+
+- [ ] Unos samo e-adrese za gostov račun, plaćanje bez registracije i slanje koda za prikup/dostavu — čeka potvrđenu domenu za app e-poštu.
+- [ ] Prikaz stvarno naplaćenih narudžbi odgovarajućem restoranu — čeka stvarnu ponudu i naplatu; postojeći primjeri ne smiju stići kuhinji.

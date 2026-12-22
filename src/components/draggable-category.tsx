@@ -18,12 +18,18 @@ export function DraggableCategory({ children, selected, onSelect }: {
   } | null>(null);
   const suppressClick = useRef(false);
 
+  function resetPosition() {
+    gesture.current = null;
+    setDragging(false);
+    setOffset({ x: 0, y: 0 });
+  }
+
   return (
     <button
       type="button"
       aria-pressed={selected}
       title={t("Povuci za pomicanje, dodirni za odabir")}
-      className="discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
+      className={`discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground ${dragging ? "transition-none" : "transition-transform duration-300 ease-out motion-reduce:transition-none"}`}
       style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, zIndex: dragging ? 3 : 1 }}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -61,11 +67,10 @@ export function DraggableCategory({ children, selected, onSelect }: {
           suppressClick.current = true;
           onSelect();
         }
-        gesture.current = null;
-        setDragging(false);
+        resetPosition();
       }}
-      onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); }}
-      onLostPointerCapture={() => { gesture.current = null; setDragging(false); }}
+      onPointerCancel={() => { suppressClick.current = true; resetPosition(); }}
+      onLostPointerCapture={resetPosition}
       onClick={(event) => {
         if (suppressClick.current && event.detail !== 0) {
           event.preventDefault();

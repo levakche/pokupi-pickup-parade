@@ -221,7 +221,7 @@ export function CustomerHome() {
             <div
               id="kategorije"
               aria-label="Kategorije hrane"
-              className="discovery-categories mx-auto mt-6 grid max-w-[280px] grid-cols-6 gap-x-3 gap-y-5 sm:mt-8 sm:gap-x-6 sm:gap-y-7"
+              className="discovery-categories mx-auto mt-6 sm:mt-8"
             >
               {foodCategories.map((food, index) => (
                 <button
@@ -231,13 +231,9 @@ export function CustomerHome() {
                   onClick={() => {
                     showRestaurants(food.category);
                   }}
-                  className={cn(
-                    "discovery-category relative col-span-2 flex flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground",
-                    index === 0 && "col-start-2",
-                    index === 2 && "col-start-1",
-                  )}
+                  className="discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
                 >
-                  <span className="discovery-circle flex aspect-square w-full items-center justify-center rounded-full border-[3px] border-primary/20 bg-card p-3 ring-[7px] ring-primary-foreground/15 sm:p-3 sm:ring-[7px]">
+                  <span className="discovery-circle flex aspect-square w-full items-center justify-center rounded-full border-2 border-primary/20 bg-card p-2 ring-4 ring-primary-foreground/15 sm:p-3">
                     <img
                       src={food.image}
                       alt=""
@@ -247,7 +243,7 @@ export function CustomerHome() {
                       className="size-full object-contain"
                     />
                   </span>
-                  <span className="relative -mt-3 rounded-full border-2 border-primary/30 bg-card px-3 py-1 text-xs font-semibold text-card-foreground sm:-mt-3 sm:px-3 sm:text-sm">
+                  <span className="mt-3 text-[10px] font-semibold text-primary-foreground sm:text-sm">
                     {food.label}
                   </span>
                 </button>

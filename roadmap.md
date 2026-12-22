@@ -19,3 +19,5 @@
 - [x] Potvrđen opseg: novi izgled uz postojeće naručivanje i preuzimanje hrane
 
 - [x] Potvrđen odabir naslovne fotografije umjesto videa
+
+- [x] Zasebna stranica za zaboravljenu lozinku i provjera tijeka do unosa nove lozinke

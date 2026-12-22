@@ -94,11 +94,10 @@ export function ResetPasswordPage() {
             ) : linkState === "invalid" ? (
               <div className="mt-5 space-y-5">
                 <p className="text-sm leading-relaxed text-muted-foreground" role="alert">
-                  Poveznica više ne vrijedi ili je već iskorištena. Zatražite novu na stranici za
-                  prijavu.
+                  Poveznica više ne vrijedi ili je već iskorištena. Zatražite novu poveznicu.
                 </p>
                 <Button asChild className="h-12 w-full rounded-2xl">
-                  <Link to="/auth">Zatraži novu poveznicu</Link>
+                  <Link to="/forgot-password">Zatraži novu poveznicu</Link>
                 </Button>
               </div>
             ) : (

@@ -49,7 +49,7 @@ const content = {
       },
       {
         title: "Podaci računa i svrha obrade",
-        text: "Prilikom registracije dostavljate ime, e-adresu i lozinku. Ime i e-adresa služe za korisnički račun i prikaz profila; lozinka se šalje usluzi prijave Lovable Cloud radi autentifikacije i ne prikazuje se u profilu. Potvrda e-adrese i obnova lozinke koriste e-poštu. Prijava pohranjuje sesiju u pregledniku. Aplikacija ograničava pristup privatnom profilu na pripadajući korisnički račun.",
+        text: "Prilikom registracije dostavljate ime, e-adresu i lozinku. Ime i e-adresa spremaju se u bazu podataka koja koristi Supabase tehnologiju te služe za korisnički račun i prikaz profila. Lozinka se šalje usluzi prijave radi autentifikacije i ne prikazuje se u profilu. Potvrda e-adrese i obnova lozinke koriste e-poštu. Prijava pohranjuje sesiju u pregledniku. Aplikacija ograničava pristup privatnom profilu na pripadajući korisnički račun.",
       },
       {
         title: "Adresa i lokalna ponuda",
@@ -57,7 +57,7 @@ const content = {
       },
       {
         title: "Primatelji i vanjske usluge",
-        text: "Lovable Cloud pruža hosting, pohranu profila i prijavu. Ako odaberete Google prijavu, Google provodi autentifikaciju, a Pokupi prima podatke potrebne za korisnički račun. Google Maps prima adresu radi geokodiranja. Google Fonts učitava font izravno u pregledniku; Google pri tome prima IP adresu, traženu adresu resursa i zaglavlja zahtjeva, uključujući podatke o pregledniku i stranici s koje zahtjev dolazi. Detalji pružatelja opisani su u njihovim pravilima privatnosti i dokumentaciji.",
+        text: "Podaci korisničkog profila spremaju se u bazu podataka koja koristi Supabase tehnologiju. Lovable pruža hosting i upravlja infrastrukturom aplikacije. Ako odaberete Google prijavu, Google provodi autentifikaciju, a Pokupi prima podatke potrebne za korisnički račun. Google Maps prima adresu radi geokodiranja. Google Fonts učitava font izravno u pregledniku; Google pri tome prima IP adresu, traženu adresu resursa i zaglavlja zahtjeva, uključujući podatke o pregledniku i stranici s koje zahtjev dolazi. Detalji pružatelja opisani su u njihovim pravilima privatnosti i dokumentaciji.",
       },
       {
         title: "Pravne osnove i čuvanje",
@@ -181,13 +181,14 @@ export function LegalPage({ kind }: { kind: keyof typeof content }) {
             <section>
               <h2 className="text-xl font-bold text-foreground">Ostale usluge</h2>
               <p className="mt-3">
-                Lovable Cloud obrađuje podatke korisničkog računa i pohranjuje ime i e-adresu;
-                prijava čuva sesiju u pohrani preglednika. Pri odabiru Google prijave Google
-                obrađuje prijavu, a aplikacija prima podatke za korisnički račun. Za potvrdu adrese
-                prijavljenog korisnika unesena adresa šalje se Google Mapsu; odabrana adresa i grad
-                prikazuju se u adresi stranice. Za prikaz fonta preglednik se povezuje s Google
-                Fonts, koji prima mrežni zahtjev. Konačne rokove čuvanja i detalje obrade tih usluga
-                vlasnik još treba potvrditi.
+                Ime i e-adresa spremaju se u bazu podataka koja koristi Supabase tehnologiju;
+                prijava čuva sesiju u pohrani preglednika. Lovable pruža hosting i upravlja
+                infrastrukturom aplikacije. Pri odabiru Google prijave Google obrađuje prijavu, a
+                aplikacija prima podatke za korisnički račun. Za potvrdu adrese prijavljenog
+                korisnika unesena adresa šalje se Google Mapsu; odabrana adresa i grad prikazuju se
+                u adresi stranice. Za prikaz fonta preglednik se povezuje s Google Fonts, koji prima
+                mrežni zahtjev. Konačne rokove čuvanja i detalje obrade tih usluga vlasnik još treba
+                potvrditi.
               </p>
               <p className="mt-3">
                 Dokumentacija pružatelja:{" "}

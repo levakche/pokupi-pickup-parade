@@ -23,6 +23,8 @@ export const placeOrder = createServerFn({ method: "POST" })
     try {
       const details = cartDetails(parseCart(data.cart));
       if (!details) return { error: "Košarica je prazna" };
+      const frozen = await context.supabase.from("restaurants").select("id").eq("id", details.restaurant.id).eq("is_frozen", true).maybeSingle();
+      if (frozen.error || frozen.data) return { error: "Restoran trenutačno ne prima narudžbe." };
       const totals = orderTotals(details, data.mode);
       if (totals.mode === "delivery" && !data.address) return { error: "Za dostavu najprije odaberi adresu." };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

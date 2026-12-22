@@ -1,9 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { AdminPortal, type AdminTab } from "@/components/admin-portal";
+import { AdminPortal } from "@/components/admin-portal";
 
 export const Route = createFileRoute("/_authenticated/_admin/admin")({
-  validateSearch: (search: Record<string, unknown>): { tab?: string } => (typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
+  validateSearch: (search: Record<string, unknown>): { tab?: string; restoran?: string; razdoblje?: string } => {
+    const text = (key: string) => (typeof search[key] === "string" ? search[key] : undefined);
+    const [tab, restoran, razdoblje] = [text("tab"), text("restoran"), text("razdoblje")];
+    return { ...(tab ? { tab } : {}), ...(restoran ? { restoran } : {}), ...(razdoblje ? { razdoblje } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Administratorski pregled | Pokupi" },
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/_admin/admin")({
 });
 
 function AdminRoute() {
-  const { tab } = Route.useSearch();
+  const { tab, restoran, razdoblje } = Route.useSearch();
   const navigate = useNavigate();
-  return <AdminPortal tab={tab ?? "pregled"} onTabChange={(next: AdminTab) => void navigate({ to: "/admin", search: { tab: next } })} />;
+  return <AdminPortal tab={tab ?? "pregled"} restaurantId={restoran} period={razdoblje} onNavigate={(search) => void navigate({ to: "/admin", search })} />;
 }

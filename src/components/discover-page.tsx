@@ -10,6 +10,7 @@ import { useCustomerSession } from "@/hooks/use-customer-session";
 import { categoryRestaurants } from "@/lib/food-categories";
 import { discoveryContent, discoverySections } from "@/lib/discovery";
 import { restaurants, formatPrice, type Restaurant } from "@/lib/demo-data";
+import { useFrozenRestaurants } from "@/hooks/use-frozen-restaurants";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,8 @@ export function DiscoverPage() {
   const { city, address, error, isLoading } = useCustomerAddress();
   const [addressOpen, setAddressOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const rows = categoryRestaurants(restaurants, "Sve", city, q, false, "name");
+  const frozen = useFrozenRestaurants();
+  const rows = categoryRestaurants(restaurants.filter((item) => !frozen.includes(item.id)), "Sve", city, q, false, "name");
   return <div ref={top} className="pokupi-discovery min-h-screen bg-background pb-28 text-foreground">
     <div className="relative overflow-hidden bg-primary pb-16 text-primary-foreground">
       {signedIn ? <CustomerAddressHeader address={address} open={addressOpen} onOpenChange={setAddressOpen}><CustomerAddressPicker address={address} onSave={(nextCity, nextAddress) => { setAddressOpen(false); void navigate({ search: (prev) => ({ ...prev, city: nextCity, address: nextAddress }) }); }} /></CustomerAddressHeader> : <div className="mx-auto max-w-5xl px-5 pt-5"><Link to="/" search={{ city, address }} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary-foreground/30 px-5"><ArrowLeft className="size-4" />{address || t("Unesi adresu +")}</Link></div>}

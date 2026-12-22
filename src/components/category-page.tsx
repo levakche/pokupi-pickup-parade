@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { useCustomerAddress } from "@/hooks/use-customer-address";
 import { DiscoverPage } from "@/components/discover-page";
+import { useFrozenRestaurants } from "@/hooks/use-frozen-restaurants";
 
 export function CategoryPage() {
   const { t, language } = useCustomerPreferences();
@@ -19,7 +20,8 @@ export function CategoryPage() {
   const navigate = api.useNavigate();
   const title = foodPages.find((item) => item.slug === category)?.label ?? "Sva hrana";
   const displayTitle = t(title);
-  const rows = categoryRestaurants(restaurants, title === "Sva hrana" ? "Sve" : title, city, q, open, sort);
+  const frozen = useFrozenRestaurants();
+  const rows = categoryRestaurants(restaurants.filter((item) => !frozen.includes(item.id)), title === "Sva hrana" ? "Sve" : title, city, q, open, sort);
   const dishes = rows.flatMap((restaurant) => restaurant.menu.slice(0, 2).map((item) => ({ restaurant, item })));
   if (category === "sve") return <DiscoverPage />;
   return (

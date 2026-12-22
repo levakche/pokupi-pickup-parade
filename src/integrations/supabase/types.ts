@@ -211,6 +211,76 @@ export type Database = {
         }
         Relationships: []
       }
+      restaurant_payouts: {
+        Row: {
+          gross_cents: number
+          id: string
+          orders: number
+          paid_at: string | null
+          period_end: string
+          period_start: string
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          gross_cents?: number
+          id?: string
+          orders?: number
+          paid_at?: string | null
+          period_end: string
+          period_start: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          gross_cents?: number
+          id?: string
+          orders?: number
+          paid_at?: string | null
+          period_end?: string
+          period_start?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_payouts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurants: {
+        Row: {
+          address: string
+          created_at: string
+          cuisine: string
+          id: string
+          is_frozen: boolean
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          cuisine?: string
+          id?: string
+          is_frozen?: boolean
+          name: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          cuisine?: string
+          id?: string
+          is_frozen?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -235,6 +305,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_restaurants: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          cuisine: string
+          id: string
+          is_frozen: boolean
+          name: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

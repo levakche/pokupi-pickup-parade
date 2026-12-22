@@ -68,7 +68,7 @@ export function AdminPortal() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <BrandLogo />
+          <BrandLogo uploadedMark />
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-2 text-sm font-semibold text-muted-foreground sm:flex">
               <ShieldCheck className="h-4 w-4 text-primary" /> Administratorski pristup

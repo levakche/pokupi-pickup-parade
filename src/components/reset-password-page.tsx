@@ -72,7 +72,7 @@ export function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex h-20 max-w-6xl items-center px-4 sm:px-6">
-        <BrandLogo />
+        <BrandLogo uploadedMark />
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
         <section className="mx-auto w-full max-w-md">

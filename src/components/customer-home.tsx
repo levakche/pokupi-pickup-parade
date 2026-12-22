@@ -14,6 +14,7 @@ import { useCustomerSession } from "@/hooks/use-customer-session";
 import burger from "@/assets/pokupi-burger.png.asset.json";
 import pizza from "@/assets/pokupi-pizza.png.asset.json";
 import sushi from "@/assets/pokupi-sushi.png.asset.json";
+import salad from "@/assets/pokupi-salad.png.asset.json";
 import pokupiMark from "@/assets/pokupi-bag-logo.png.asset.json";
 import croissant from "@/assets/pokupi-croissant.png.asset.json";
 import coffee from "@/assets/pokupi-coffee.png.asset.json";
@@ -22,7 +23,7 @@ const foodCategories = [
   { category: "Burgeri", label: "Burgeri", image: burger.url },
   { category: "Pizza", label: "Pizza", image: pizza.url },
   { category: "Azijska", label: "Azijska", image: sushi.url },
-  { category: "Sve", label: "Pokupi", image: pokupiMark.url },
+  { category: "Zdravo", label: "Zdravo", image: salad.url },
   { category: "Pekara", label: "Pekara", image: croissant.url },
 ];
 const suggestions = [
@@ -223,6 +224,13 @@ export function CustomerHome() {
               aria-label="Kategorije hrane"
               className="discovery-categories mx-auto mt-6 sm:mt-8"
             >
+              <img
+                src={pokupiMark.url}
+                alt="Pokupi"
+                width={365}
+                height={485}
+                className="discovery-center-logo"
+              />
               {foodCategories.map((food, index) => (
                 <button
                   key={food.category}

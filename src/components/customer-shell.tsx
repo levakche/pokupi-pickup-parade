@@ -1,4 +1,4 @@
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Compass, Home, Menu, ReceiptText, UserRound } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand-logo";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useCustomerSession } from "@/hooks/use-customer-session";
+import { useCustomerAddress } from "@/hooks/use-customer-address";
 
 export function CustomerHeader({
   city,
@@ -125,7 +126,7 @@ export function CustomerHeader({
 
 export function CustomerBottomNav({ active }: { active: "home" | "discover" | "orders" | "profile" }) {
   const isSignedIn = useCustomerSession();
-  const { city, address } = useSearch({ strict: false });
+  const { city, address } = useCustomerAddress();
   const items = [
     { id: "home", label: "Početna", to: "/", icon: Home },
     { id: "discover", label: "Otkrij", to: "/kategorija/$category", icon: Compass },

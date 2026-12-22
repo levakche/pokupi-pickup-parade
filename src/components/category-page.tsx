@@ -6,11 +6,13 @@ import { CustomerBottomNav } from "@/components/customer-shell";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useCustomerAddress } from "@/hooks/use-customer-address";
 
 export function CategoryPage() {
   const api = getRouteApi("/kategorija/$category");
   const { category } = api.useParams();
-  const { city = "", address = "", q = "", open = false, sort = "name" } = api.useSearch();
+  const { q = "", open = false, sort = "name" } = api.useSearch();
+  const { city, address, error: addressError, isLoading: addressLoading } = useCustomerAddress();
   const navigate = api.useNavigate();
   const title = foodPages.find((item) => item.slug === category)?.label ?? "Sva hrana";
   const rows = categoryRestaurants(restaurants, title === "Sva hrana" ? "Sve" : title, city, q, open, sort);
@@ -24,6 +26,8 @@ export function CategoryPage() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl">
+        {addressLoading && <p role="status" className="px-5 pt-4 text-sm text-muted-foreground">Učitavam spremljenu adresu…</p>}
+        {addressError && <p role="alert" className="px-5 pt-4 text-sm text-destructive">Spremljenu adresu nije moguće učitati. Pokušaj ponovno na početnoj.</p>}
         <section className="px-5 pt-5">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <div className="relative mt-5"><Search className="absolute left-4 top-3.5 size-5 text-muted-foreground" /><Input aria-label={`Pretraži: ${title}`} placeholder={`Pretraži ${title.toLocaleLowerCase("hr")}`} value={q} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, q: event.target.value }), replace: true }); }} className="h-12 rounded-full bg-secondary pl-12" /></div>

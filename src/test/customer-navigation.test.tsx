@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { CustomerSessionContext } from "@/hooks/use-customer-session";
 import { CustomerBottomNav, CustomerHeader } from "@/components/customer-shell";
 
+vi.mock("@/hooks/use-customer-address", () => ({ useCustomerAddress: () => ({ city: "Zagreb", address: "Ilica 1, Zagreb" }) }));
+
 vi.mock("@tanstack/react-router", () => ({
   useSearch: () => ({ city: "Zagreb", address: "Ilica 1, Zagreb" }),
   Link: ({ to, children, params, search, ...props }: { to: string; children: ReactNode; params?: { category?: string }; search?: { city?: string; address?: string } }) => (

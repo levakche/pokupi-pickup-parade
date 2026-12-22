@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { findAddress } from "@/lib/location.functions";
 import { cityFromGuestAddress } from "@/lib/location";
+import { foodPages } from "@/lib/food-categories";
 
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -37,10 +38,10 @@ const suggestions = [
 
 export function CustomerHome() {
   const isSignedIn = useCustomerSession();
-  const { city = "" } = getRouteApi("/").useSearch();
+  const { city = "", address: savedAddress = "" } = getRouteApi("/").useSearch();
   const navigate = useNavigate({ from: "/" });
-  const [address, setAddress] = useState("");
-  const [selectedAddress, setSelectedAddress] = useState("");
+  const [address, setAddress] = useState(savedAddress);
+  const selectedAddress = savedAddress;
   const [addressOpen, setAddressOpen] = useState(false);
   const [guestError, setGuestError] = useState("");
   const queryClient = useQueryClient();
@@ -48,9 +49,8 @@ export function CustomerHome() {
   const location = useMutation({
     onSuccess: (choices) => {
       if (choices.length === 1 && choices[0]) {
-        chooseCity(choices[0].city);
+        chooseCity(choices[0].city, choices[0].address);
         setAddress(choices[0].address);
-        setSelectedAddress(choices[0].address);
         setAddressOpen(false);
       }
     },
@@ -63,13 +63,15 @@ export function CustomerHome() {
         retry: false,
       }),
   });
-  function chooseCity(value: string) {
-    void navigate({ to: "/", search: (prev) => ({ ...prev, city: value }) });
+  function chooseCity(value: string, chosenAddress: string) {
+    void navigate({ to: "/", search: (prev) => ({ ...prev, city: value, address: chosenAddress }) });
   }
   const [activeCategory, setActiveCategory] = useState("Sve");
 
   function showRestaurants(category = activeCategory) {
     setActiveCategory(category);
+    const slug = foodPages.find((food) => food.label === category)?.slug ?? "sve";
+    void navigate({ to: "/kategorija/$category", params: { category: slug }, search: { city, address: savedAddress } });
   }
 
   return (
@@ -147,9 +149,8 @@ export function CustomerHome() {
                             type="button"
                             key={choice.id}
                             onClick={() => {
-                              chooseCity(choice.city);
+                              chooseCity(choice.city, choice.address);
                               setAddress(choice.address);
-                              setSelectedAddress(choice.address);
                               setAddressOpen(false);
                               location.reset();
                             }}
@@ -177,7 +178,7 @@ export function CustomerHome() {
                         return;
                       }
                       setGuestError("");
-                      chooseCity(enteredCity);
+                      chooseCity(enteredCity, address.trim());
                     }}
                     className="flex items-center gap-2 rounded-2xl bg-card p-2 text-card-foreground"
                   >

@@ -34,3 +34,6 @@
 - [x] Unos adrese za goste s jasno označenim čitanjem grada bez Google potvrde
 
 - [ ] Stvarna Google Maps potvrda adrese u pregledu — čeka provjeru prijavljenog korisnika; testno okruženje ne podržava Google provjere
+
+- [x] Zasebne stranice šest kategorija prema novim referencama, uz zadržavanje grada i adrese
+- [x] Provjera dodira kategorija, pretrage, filtriranja i jelovnika na mobitelu i računalu

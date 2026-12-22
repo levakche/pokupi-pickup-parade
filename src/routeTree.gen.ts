@@ -18,6 +18,7 @@ import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
+import { Route as KategorijaCategoryRouteImport } from './routes/kategorija.$category'
 import { Route as RestoranIndexRouteImport } from './routes/restoran.index'
 import { Route as RestoranRestaurantIdRouteImport } from './routes/restoran.$restaurantId'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
@@ -65,6 +66,11 @@ const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const KategorijaCategoryRoute = KategorijaCategoryRouteImport.update({
+  id: '/kategorija/$category',
+  path: '/kategorija/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RestoranIndexRoute = RestoranIndexRouteImport.update({
   id: '/restoran/',
   path: '/restoran/',
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/prijava': typeof PrijavaRoute
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/kategorija/$category': typeof KategorijaCategoryRoute
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/prijava'
     | '/profil'
     | '/reset-password'
+    | '/kategorija/$category'
     | '/restoran/$restaurantId'
     | '/restoran/'
     | '/admin'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/prijava'
     | '/profil'
     | '/reset-password'
+    | '/kategorija/$category'
     | '/restoran/$restaurantId'
     | '/restoran'
     | '/admin'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/reset-password'
     | '/_authenticated/_admin'
+    | '/kategorija/$category'
     | '/restoran/$restaurantId'
     | '/restoran/'
     | '/_authenticated/_admin/admin'
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   PrijavaRoute: typeof PrijavaRoute
   ProfilRoute: typeof ProfilRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  KategorijaCategoryRoute: typeof KategorijaCategoryRoute
   RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
   RestoranIndexRoute: typeof RestoranIndexRoute
 }
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/kategorija/$category': {
+      id: '/kategorija/$category'
+      path: '/kategorija/$category'
+      fullPath: '/kategorija/$category'
+      preLoaderRoute: typeof KategorijaCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/restoran/': {
       id: '/restoran/'
       path: '/restoran'
@@ -297,6 +317,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrijavaRoute: PrijavaRoute,
   ProfilRoute: ProfilRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  KategorijaCategoryRoute: KategorijaCategoryRoute,
   RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,
   RestoranIndexRoute: RestoranIndexRoute,
 }

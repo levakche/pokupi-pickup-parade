@@ -36,7 +36,7 @@ export function CustomerHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <BrandLogo />
+        <BrandLogo uploadedMark />
         <div className="flex items-center gap-2 sm:gap-4">
           {city && onCityChange ? (
             <Select value={city} onValueChange={onCityChange}>

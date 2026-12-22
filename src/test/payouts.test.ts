@@ -34,3 +34,15 @@ describe("payout amounts", () => {
     expect(parseEuros("")).toBeNull();
   });
 });
+
+import { exportPeriods, payoutSheetRows } from "@/lib/payout-export";
+
+describe("Excel export per restaurant", () => {
+  it("offers both halves of the running month and recorded periods", () => {
+    expect(exportPeriods("2026-12-16", ["2026-12-16", "2026-11-16"])).toEqual(["2026-12-16", "2026-12-01", "2026-11-16"]);
+  });
+  it("holds turnover, commission and payout of the period", () => {
+    const rows = payoutSheetRows({ restaurant: "Burger Bar BB", address: "Tkalčićeva 18, Zagreb", period: "2026-12-01", orders: 252, grossCents: 248000, paidAt: null }, new Date("2026-12-22T12:00:00Z"));
+    expect(Object.fromEntries(rows)).toMatchObject({ Razdoblje: "1.–15. 12. 2026.", "Ukupan promet (€)": 2480, "Stopa provizije (%)": 7, "Provizija (€)": 173.6, "Za isplatu (€)": 2306.4, "Status isplate": "Na čekanju" });
+  });
+});

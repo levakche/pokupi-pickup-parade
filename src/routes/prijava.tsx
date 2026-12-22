@@ -1,17 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { LoginPage } from "@/components/login-page";
-
+// The old role-picker page is gone; all sign-in goes through /auth.
 export const Route = createFileRoute("/prijava")({
-  head: () => ({
-    meta: [
-      { title: "Prijava | Pokupi" },
-      { name: "description", content: "Odaberi ulogu i otvori svoj Pokupi prostor." },
-      { property: "og:title", content: "Prijava | Pokupi" },
-      { property: "og:description", content: "Odaberi ulogu i otvori svoj Pokupi prostor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: LoginPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/auth", statusCode: 301 });
+  },
 });

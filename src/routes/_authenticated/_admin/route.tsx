@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/_admin")({
     });
 
     if (error || !isAdmin) {
-      throw redirect({ to: "/prijava" });
+      throw redirect({ to: "/auth" });
     }
   },
   component: () => <Outlet />,

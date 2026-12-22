@@ -28,3 +28,9 @@
 
 - [x] Početna prema novoj mobilnoj referenci u zeleno-bijeloj kombinaciji
 - [x] Provjera kategorija, pretrage i navigacije na mobitelu i računalu
+
+- [x] Manji krugovi i povezano traženje adrese preko Google Mapsa za prijavljene
+- [x] Provjera filtriranja ponude po gradu i prikaza za goste
+- [x] Unos adrese za goste s jasno označenim čitanjem grada bez Google potvrde
+
+- [ ] Stvarna Google Maps potvrda adrese u pregledu — čeka provjeru prijavljenog korisnika; testno okruženje ne podržava Google provjere

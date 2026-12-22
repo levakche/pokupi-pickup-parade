@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Google Maps address lookups run only in authenticated server functions via the connector gateway; use submit-only bounded lookups and Query caching to limit billable calls.

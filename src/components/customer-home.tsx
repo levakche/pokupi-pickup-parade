@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { findAddress } from "@/lib/location.functions";
+import { cityFromGuestAddress, restaurantMatchesCity } from "@/lib/location";
+
 import { ArrowRight, Clock3, MapPin, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CustomerBottomNav } from "@/components/customer-shell";
@@ -31,6 +36,31 @@ const suggestions = [
 
 export function CustomerHome() {
   const isSignedIn = useCustomerSession();
+  const { city = "" } = getRouteApi("/").useSearch();
+  const navigate = useNavigate({ from: "/" });
+  const [address, setAddress] = useState("");
+  const [guestError, setGuestError] = useState("");
+  const queryClient = useQueryClient();
+  const lookupAddress = useServerFn(findAddress);
+  const location = useMutation({
+    onSuccess: (choices) => {
+      if (choices.length === 1 && choices[0]) {
+        chooseCity(choices[0].city);
+        setAddress(choices[0].address);
+      }
+    },
+    mutationFn: (value: string) =>
+      queryClient.fetchQuery({
+        queryKey: ["address-city", value],
+        queryFn: () => lookupAddress({ data: { address: value } }),
+        staleTime: 5 * 60 * 1000,
+        gcTime: 5 * 60 * 1000,
+        retry: false,
+      }),
+  });
+  function chooseCity(value: string) {
+    void navigate({ to: "/", search: (prev) => ({ ...prev, city: value }) });
+  }
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Sve");
   const filteredRestaurants = useMemo(() => {
@@ -45,9 +75,13 @@ export function CustomerHome() {
       ]
         .join(" ")
         .toLocaleLowerCase("hr");
-      return matchesCategory && (!query || searchable.includes(query));
+      return (
+        restaurantMatchesCity(restaurant.address, city) &&
+        matchesCategory &&
+        (!query || searchable.includes(query))
+      );
     });
-  }, [activeCategory, search]);
+  }, [activeCategory, search, city]);
 
   function showRestaurants(category = activeCategory) {
     setActiveCategory(category);
@@ -73,9 +107,136 @@ export function CustomerHome() {
             </Link>
           </header>
           <div className="mx-auto max-w-3xl px-5 pb-16 pt-5 sm:px-8 sm:pb-24 sm:pt-8">
-            <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-primary-foreground/15 px-5 py-3 text-sm font-semibold">
-              <MapPin className="size-5" /> Zagreb{" "}
-              <span className="font-normal opacity-80">· Preuzimanje</span>
+            <div className="mx-auto max-w-md">
+              {isSignedIn ? (
+                <>
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (!location.isPending) location.mutate(address.trim());
+                    }}
+                    className="flex items-center gap-2 rounded-2xl bg-card p-2 text-card-foreground"
+                  >
+                    <MapPin className="ml-2 size-5 shrink-0 text-primary" />
+                    <Input
+                      aria-label="Ulica, kućni broj i grad"
+                      placeholder="Ulica, kućni broj i grad"
+                      value={address}
+                      onChange={(event) => {
+                        setAddress(event.target.value);
+                        location.reset();
+                      }}
+                      required
+                      minLength={4}
+                      maxLength={180}
+                      disabled={location.isPending}
+                      className="min-w-0 border-0 bg-transparent px-1 shadow-none"
+                    />
+                    <Button
+                      type="submit"
+                      disabled={location.isPending}
+                      size="icon"
+                      aria-label="Pronađi adresu"
+                      className="shrink-0 rounded-xl"
+                    >
+                      <Search className="size-4" />
+                    </Button>
+                  </form>
+                  <p className="mt-2 text-center text-[10px] opacity-80">
+                    Pretragu adrese omogućuje Google Maps
+                  </p>
+                  {location.isPending && (
+                    <p role="status" className="mt-2 text-center text-xs">
+                      Tražim adresu…
+                    </p>
+                  )}
+                  {location.error && (
+                    <p role="alert" className="mt-2 text-xs">
+                      {location.error.message}
+                    </p>
+                  )}
+                  {location.data && (
+                    <div className="mt-3 rounded-xl bg-card p-2 text-card-foreground">
+                      {location.data.length ? (
+                        location.data.map((choice) => (
+                          <button
+                            type="button"
+                            key={choice.id}
+                            onClick={() => {
+                              chooseCity(choice.city);
+                              setAddress(choice.address);
+                              location.reset();
+                            }}
+                            className="block min-h-11 w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+                          >
+                            {choice.address}
+                          </button>
+                        ))
+                      ) : (
+                        <p role="status" className="p-2 text-xs">
+                          Adresa nije pronađena. Dodaj naziv grada i kućni broj.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const enteredCity = cityFromGuestAddress(address);
+                      if (!enteredCity) {
+                        setGuestError("Upiši ulicu, kućni broj i grad, npr. Ilica 13, Zagreb.");
+                        return;
+                      }
+                      setGuestError("");
+                      chooseCity(enteredCity);
+                    }}
+                    className="flex items-center gap-2 rounded-2xl bg-card p-2 text-card-foreground"
+                  >
+                    <MapPin className="ml-2 size-5 shrink-0 text-primary" />
+                    <Input
+                      aria-label="Ulica, kućni broj i grad"
+                      placeholder="Npr. Ilica 13, Zagreb"
+                      value={address}
+                      onChange={(event) => {
+                        setAddress(event.target.value);
+                        setGuestError("");
+                      }}
+                      required
+                      maxLength={180}
+                      className="min-w-0 border-0 bg-transparent px-1 shadow-none"
+                    />
+                    <Button
+                      type="submit"
+                      size="icon"
+                      aria-label="Prikaži ponudu za adresu"
+                      className="shrink-0 rounded-xl"
+                    >
+                      <Search className="size-4" />
+                    </Button>
+                  </form>
+                  {guestError && (
+                    <p role="alert" className="text-xs">
+                      {guestError}
+                    </p>
+                  )}
+                  <p className="text-center text-[10px] opacity-80">
+                    Gosti: ponuda prema upisanom gradu, bez Google provjere adrese.
+                  </p>
+                  <p className="text-center text-xs">
+                    <Link to="/auth" className="underline underline-offset-4">
+                      Prijavi se za Google Maps potvrdu adrese
+                    </Link>
+                  </p>
+                </div>
+              )}
+              {city && (
+                <p className="mt-3 text-center text-xs">
+                  Ponuda za grad: <strong>{city}</strong> · Preuzimanje
+                </p>
+              )}
             </div>
             <h1 className="mt-6 text-center text-xl font-extrabold tracking-tight sm:text-3xl">
               Što ti se danas jede?
@@ -83,7 +244,7 @@ export function CustomerHome() {
             <div
               id="kategorije"
               aria-label="Kategorije hrane"
-              className="discovery-categories mx-auto mt-6 grid max-w-xl grid-cols-6 gap-x-3 gap-y-5 sm:mt-8 sm:gap-x-6 sm:gap-y-7"
+              className="discovery-categories mx-auto mt-6 grid max-w-[280px] grid-cols-6 gap-x-3 gap-y-5 sm:mt-8 sm:gap-x-6 sm:gap-y-7"
             >
               {foodCategories.map((food, index) => (
                 <button
@@ -99,7 +260,7 @@ export function CustomerHome() {
                     index === 2 && "col-start-1",
                   )}
                 >
-                  <span className="discovery-circle flex aspect-square w-full items-center justify-center rounded-full border-[3px] border-primary/20 bg-card p-3 ring-[7px] ring-primary-foreground/15 sm:p-5 sm:ring-[9px]">
+                  <span className="discovery-circle flex aspect-square w-full items-center justify-center rounded-full border-[3px] border-primary/20 bg-card p-3 ring-[7px] ring-primary-foreground/15 sm:p-3 sm:ring-[7px]">
                     <img
                       src={food.image}
                       alt=""
@@ -109,7 +270,7 @@ export function CustomerHome() {
                       className="size-full object-contain"
                     />
                   </span>
-                  <span className="relative -mt-3 rounded-full border-2 border-primary/30 bg-card px-3 py-1 text-xs font-semibold text-card-foreground sm:-mt-4 sm:px-5 sm:text-base">
+                  <span className="relative -mt-3 rounded-full border-2 border-primary/30 bg-card px-3 py-1 text-xs font-semibold text-card-foreground sm:-mt-3 sm:px-3 sm:text-sm">
                     {food.label}
                   </span>
                 </button>
@@ -299,9 +460,13 @@ export function CustomerHome() {
               </div>
             ) : (
               <div className="border-y border-border py-12 text-center">
-                <h3 className="text-lg font-semibold">Nema takvih rezultata</h3>
+                <h3 className="text-lg font-semibold">
+                  {!city ? "Odaberi lokaciju za prikaz restorana" : "Nema takvih rezultata"}
+                </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Pokušaj s drugim restoranom, jelom ili kategorijom.
+                  {!city
+                    ? "Unesi ulicu, kućni broj i grad u polje na vrhu."
+                    : `Za ${city} nema restorana koji odgovaraju odabiru. Probna ponuda trenutačno je dostupna samo za Zagreb.`}
                 </p>
                 <Button
                   className="mt-5 rounded-sm"

@@ -237,6 +237,16 @@
 .discovery-category {
   position: absolute;
   width: 28%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.discovery-category:active {
+  cursor: grabbing;
+}
+.discovery-category img {
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 .discovery-category:nth-of-type(1) {
   left: 18%;
@@ -259,6 +269,7 @@
   top: 270px;
 }
 .discovery-center-logo {
+  pointer-events: none;
   position: absolute;
   left: 50%;
   top: 153px;

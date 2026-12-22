@@ -7,6 +7,7 @@ import { cityFromGuestAddress } from "@/lib/location";
 
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { DraggableCategory } from "@/components/draggable-category";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -232,14 +233,12 @@ export function CustomerHome() {
                 className="discovery-center-logo"
               />
               {foodCategories.map((food, index) => (
-                <button
+                <DraggableCategory
                   key={food.category}
-                  aria-pressed={activeCategory === food.category}
-                  type="button"
-                  onClick={() => {
+                  selected={activeCategory === food.category}
+                  onSelect={() => {
                     showRestaurants(food.category);
                   }}
-                  className="discovery-category relative flex min-w-0 flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground"
                 >
                   <span className="discovery-circle relative block aspect-square w-full rounded-full border-2 border-primary/20 bg-card ring-4 ring-primary-foreground/15">
                     <img
@@ -254,7 +253,7 @@ export function CustomerHome() {
                   <span className="mt-3 text-xs font-semibold text-primary-foreground sm:text-sm">
                     {food.label}
                   </span>
-                </button>
+                </DraggableCategory>
               ))}
             </div>
           </div>

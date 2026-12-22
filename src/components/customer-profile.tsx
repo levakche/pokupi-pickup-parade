@@ -6,7 +6,7 @@ import { useCustomerSession } from "@/hooks/use-customer-session";
 import { Bell, ChevronRight, CircleHelp, LogIn, MapPin, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
-import { CustomerBottomNav, CustomerHeader } from "@/components/customer-shell";
+import { CustomerBottomNav } from "@/components/customer-shell";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
@@ -56,7 +56,6 @@ export function CustomerProfile() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-0">
-      <CustomerHeader />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
           Tvoj profil

@@ -1,6 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Clock3, CreditCard, MapPin, ReceiptText } from "lucide-react";
-import { CustomerBottomNav, CustomerHeader } from "@/components/customer-shell";
+import { CustomerBottomNav } from "@/components/customer-shell";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPrice } from "@/lib/demo-data";
@@ -42,7 +42,6 @@ export function CustomerOrders() {
   const selectedOrder = tab === "history" ? demoPastOrders.find((item) => item.id === order) : undefined;
   return (
     <div className="min-h-screen bg-background pb-28 text-foreground">
-      <CustomerHeader />
       <main className="mx-auto max-w-3xl px-5 py-7 sm:px-6 sm:py-10">
         <p className="mb-5 text-xs text-muted-foreground">Probni prikaz · primjeri narudžbi, plaćanja i adresa</p>
         {selectedOrder ? <OrderDetails order={selectedOrder} /> : <>

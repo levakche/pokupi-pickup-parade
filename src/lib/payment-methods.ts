@@ -1,7 +1,14 @@
 // Client-safe rules for saved payment methods.
 export type PaymentsEnv = 'sandbox' | 'live';
 export type SavedCard = { id: string; brand: string; last4: string; expMonth: number; expYear: number; nickname: string };
-export type PaymentMethodsState = { cards: SavedCard[]; applePay: boolean };
+export type PaymentMethodsState = { cards: SavedCard[]; applePay: boolean; googlePay: boolean };
+export type Wallet = 'apple_pay' | 'google_pay';
+export const walletNames: Record<Wallet, string> = { apple_pay: 'Apple Pay', google_pay: 'Google Pay' };
+
+// Apple devices are offered Apple Pay; every other device (Samsung and other Android phones, Windows) gets Google Pay.
+export function deviceWallet(hasApplePay: boolean): Wallet {
+  return hasApplePay ? 'apple_pay' : 'google_pay';
+}
 
 // The environment comes from the token baked into the build, never from a caller.
 export function paymentsEnvFromToken(token: string | undefined): PaymentsEnv {

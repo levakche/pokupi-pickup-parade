@@ -3,11 +3,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cartDetails, orderTotals, parseCart } from "./cart";
 import { verifiedDemoPayment } from "./demo-payments";
+import { walletNames } from "./payment-methods";
 import { isActiveOrder, orderItemsSchema, type StoredOrder } from "./orders";
 
 const failed = "Narudžbu nije moguće spremiti. Pokušaj ponovno.";
 
-// Records a confirmed demo order. Amounts come from the menu; a paid Apple Pay order must match its test payment.
+// Records a confirmed demo order. Amounts come from the menu; a paid Apple Pay or Google Pay order must match its test payment.
 export const placeOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
@@ -15,7 +16,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     note: z.string().trim().max(300).optional(), address: z.string().trim().max(200).optional(),
     payment: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("card"), label: z.string().trim().min(1).max(60) }),
-      z.object({ kind: z.literal("apple_pay"), sessionId: z.string().regex(/^cs_test_[a-zA-Z0-9]+$/) }),
+      z.object({ kind: z.enum(["apple_pay", "google_pay"]), sessionId: z.string().regex(/^cs_test_[a-zA-Z0-9]+$/) }),
     ]),
   }).strict())
   .handler(async ({ context, data }): Promise<{ code: string } | { error: string }> => {
@@ -26,7 +27,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       if (totals.mode === "delivery" && !data.address) return { error: "Za dostavu najprije odaberi adresu." };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       let sessionId: string | null = null;
-      if (data.payment.kind === "apple_pay") {
+      if (data.payment.kind !== "card") {
         const { createStripeClient } = await import("./stripe.server");
         const session = await createStripeClient("sandbox").checkout.sessions.retrieve(data.payment.sessionId);
         if (!verifiedDemoPayment(session, context.userId)) return { error: "Plaćanje još nije potvrđeno. Provjeri ponovno." };
@@ -41,7 +42,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         items: details.lines.map((line) => ({ name: line.item.name, addons: line.addons.map((addon) => addon.name), quantity: line.quantity, unitCents: line.totalCents / line.quantity })),
         subtotal_cents: details.subtotalCents, delivery_cents: totals.deliveryCents, total_cents: totals.totalCents, mode: totals.mode,
         delivery_address: totals.mode === "delivery" ? data.address ?? null : null, note: data.note || null,
-        payment_label: data.payment.kind === "apple_pay" ? "Apple Pay" : data.payment.label, payment_session_id: sessionId, is_demo: true,
+        payment_label: data.payment.kind === "card" ? data.payment.label : walletNames[data.payment.kind], payment_session_id: sessionId, is_demo: true,
       });
       if (error) { console.error("[orders] insert failed", error.code); return { error: failed }; }
       return { code };

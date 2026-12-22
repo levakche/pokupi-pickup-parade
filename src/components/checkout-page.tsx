@@ -23,15 +23,16 @@ import { createCartTestPayment } from "@/lib/cart-payments.functions";
 import { placeOrder } from "@/lib/orders.functions";
 import { publicPaymentError } from "@/lib/payment-methods";
 import { formatPrice } from "@/lib/demo-data";
-import { cardExpiry } from "@/lib/payment-methods";
+import { cardExpiry, walletNames, type Wallet } from "@/lib/payment-methods";
+import { useDeviceWallet } from "@/hooks/use-device-wallet";
 import { listPaymentMethods } from "@/lib/payment-methods.functions";
 import { cn } from "@/lib/utils";
 
 const rowClass = "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-ring";
-const APPLE_PAY = "apple-pay";
+const WALLET = "wallet";
 
 type Confirmation = { code: string; restaurant: string; mode: OrderMode; payment: string; total: string };
-type PaymentChoice = { kind: "card"; label: string } | { kind: "apple_pay"; sessionId: string };
+type PaymentChoice = { kind: "card"; label: string } | { kind: Wallet; sessionId: string };
 
 export function CheckoutPage() {
   const { t, language } = useCustomerPreferences();
@@ -181,7 +182,7 @@ export function CheckoutPage() {
       <PaymentSheet open={paying} onOpenChange={setPaying} total={total} cart={cart} mode={totals.mode} onConfirm={async (payment) => {
         const result = await place({ data: { cart, mode: totals.mode, payment, ...(note.trim() && { note }), ...(totals.mode === "delivery" && address && { address }) } });
         if ("error" in result) throw new Error(t(result.error));
-        setConfirmation({ code: result.code, restaurant: restaurant.name, mode: totals.mode, payment: payment.kind === "apple_pay" ? "Apple Pay" : payment.label, total });
+        setConfirmation({ code: result.code, restaurant: restaurant.name, mode: totals.mode, payment: payment.kind === "card" ? payment.label : walletNames[payment.kind], total });
         setPaying(false);
         clear();
         void queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
@@ -203,9 +204,11 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
   const { t, language } = useCustomerPreferences();
   const createPayment = useServerFn(createCartTestPayment);
   const [checkout, setCheckout] = useState<{ clientSecret: string; sessionId: string; stripe: ReturnType<typeof loadStripe> } | null>(null);
+  const wallet = useDeviceWallet();
+  const apple = wallet === "apple_pay";
   const applePay = useMutation({ mutationFn: async () => {
-    if (!paymentToken?.startsWith("pk_test_")) throw new Error(t("Plaćanje Apple Payem uključit će se sa stvarnom ponudom restorana."));
-    if (!applePayReady()) throw new Error(t("Apple Pay se otvara samo u Safariju na iPhoneu, iPadu ili Macu s karticom u Walletu. Otvori pregled u zasebnoj kartici Safarija i pokušaj ponovno."));
+    if (!paymentToken?.startsWith("pk_test_")) throw new Error(t(apple ? "Plaćanje Apple Payem uključit će se sa stvarnom ponudom restorana." : "Plaćanje Google Payem uključit će se sa stvarnom ponudom restorana."));
+    if (apple && !applePayReady()) throw new Error(t("Apple Pay se otvara samo u Safariju na iPhoneu, iPadu ili Macu s karticom u Walletu. Otvori pregled u zasebnoj kartici Safarija i pokušaj ponovno."));
     const result = await createPayment({ data: { requestId: crypto.randomUUID(), language: language === "en" ? "en" : "hr", mode, cart } });
     if ("error" in result) throw new Error(publicPaymentError(result.error));
     setCheckout({ ...result, stripe: loadStripe(paymentToken) });
@@ -223,7 +226,7 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
   const selected = choice || cards[0]?.id || "";
   const cardLabel = (last4: string) => `${t("Kartica završava na")} ${last4}`;
   const chosenCard = cards.find((card) => card.id === selected);
-  const paymentLabel = selected === APPLE_PAY ? "Apple Pay" : chosenCard ? chosenCard.nickname || cardLabel(chosenCard.last4) : "";
+  const paymentLabel = selected === WALLET && wallet ? walletNames[wallet] : chosenCard ? chosenCard.nickname || cardLabel(chosenCard.last4) : "";
   const methodRow = (value: string, icon: typeof CreditCard, title: string, detail?: string) => {
     const Icon = icon;
     return (
@@ -239,12 +242,12 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
     <Sheet open={open} onOpenChange={close}>
       <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-3xl overflow-y-auto rounded-t-3xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <SheetTitle className="pr-12 font-display text-3xl font-bold">{t("Odaberi način plaćanja")}</SheetTitle>
-        <SheetDescription className="sr-only">{t("Odaberi karticu ili Apple Pay za ovu narudžbu.")}</SheetDescription>
+        <SheetDescription className="sr-only">{t("Odaberi način plaćanja za ovu narudžbu.")}</SheetDescription>
         {checkout ? (
           <div className="mt-4 space-y-4">
-            <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t("Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje.")}</p>
-            <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate({ kind: "apple_pay", sessionId: checkout.sessionId }) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
-            <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate({ kind: "apple_pay", sessionId: checkout.sessionId })}>{t("Provjeri status plaćanja")}</Button>
+            <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(apple ? "Testno plaćanje: dodirni gumb Apple Pay na vrhu obrasca. Novac se ne naplaćuje." : "Testno plaćanje: dodirni gumb Google Pay na vrhu obrasca. Novac se ne naplaćuje.")}</p>
+            <EmbeddedCheckoutProvider stripe={checkout.stripe} options={{ clientSecret: checkout.clientSecret, onComplete: () => verify.mutate({ kind: wallet ?? "google_pay", sessionId: checkout.sessionId }) }}><EmbeddedCheckout /></EmbeddedCheckoutProvider>
+            <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate({ kind: wallet ?? "google_pay", sessionId: checkout.sessionId })}>{t("Provjeri status plaćanja")}</Button>
             {verify.error && <p role="alert" className="text-sm text-destructive">{verify.error.message}</p>}
           </div>
         ) : (<>
@@ -255,7 +258,7 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
         ) : (
           <RadioGroup value={selected} onValueChange={setChoice} aria-label={t("Odaberi način plaćanja")} className="mt-4 block">
             {cards.map((card) => methodRow(card.id, CreditCard, card.nickname || cardLabel(card.last4), `${card.nickname ? `${card.brand} •••• ${card.last4} · ` : `${card.brand} · `}${cardExpiry(card)}`))}
-            {methodRow(APPLE_PAY, Smartphone, "Apple Pay")}
+            {wallet && methodRow(WALLET, Smartphone, walletNames[wallet])}
           </RadioGroup>
         )}
         <Link to="/profil" search={{ view: "payment-card" }} className={rowClass}>
@@ -263,8 +266,8 @@ function PaymentSheet({ open, onOpenChange, total, cart, mode, onConfirm }: { op
           <span className="text-lg font-medium">{t("Dodaj novu karticu")}</span>
           <ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" />
         </Link>
-        <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(selected === APPLE_PAY ? "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje." : "Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
-        <button type="button" disabled={!paymentLabel || applePay.isPending || verify.isPending} onClick={() => (selected === APPLE_PAY ? applePay.mutate() : verify.mutate({ kind: "card", label: paymentLabel }))} className={`${cartActionClass} mt-4 w-full`}>{verify.isPending ? t("Spremam narudžbu…") : applePay.isPending ? t("Otvaram plaćanje…") : selected === APPLE_PAY ? `${t("Plati Apple Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
+        <p role="note" className="rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground">{t(selected === WALLET ? (apple ? "Testni način: Apple Pay otvara stvarni Appleov prozor, ali se novac ne naplaćuje." : "Testni način: Google Pay otvara stvarni Googleov prozor, ali se novac ne naplaćuje.") : "Probna ponuda: odabrani način plaćanja se ne tereti.")}</p>
+        <button type="button" disabled={!paymentLabel || applePay.isPending || verify.isPending} onClick={() => (selected === WALLET ? applePay.mutate() : verify.mutate({ kind: "card", label: paymentLabel }))} className={`${cartActionClass} mt-4 w-full`}>{verify.isPending ? t("Spremam narudžbu…") : applePay.isPending ? t("Otvaram plaćanje…") : selected === WALLET ? `${t(apple ? "Plati Apple Payem" : "Plati Google Payem")} · ${total}` : `${t("Potvrdi probnu narudžbu")} · ${total}`}</button>
         {(applePay.error ?? verify.error) && <p role="alert" className="mt-3 text-sm text-destructive">{(applePay.error ?? verify.error)?.message}</p>}
 
         </>)}

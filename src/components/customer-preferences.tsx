@@ -250,6 +250,11 @@ const english: Record<string, string> = {
   "Trenutačno nemaš narudžbi u tijeku.": "You have no orders in progress right now.",
   "Probna narudžba": "Demo order",
   "Probna ponuda: restoran ne priprema ovu narudžbu.": "Demo menu: the restaurant is not preparing this order.",
+  "Odaberi način plaćanja za ovu narudžbu.": "Choose a payment method for this order.",
+  "Plaćanje Google Payem uključit će se sa stvarnom ponudom restorana.": "Google Pay payments will be enabled together with the real restaurant menus.",
+  "Plati Google Payem": "Pay with Google Pay",
+  "Testni način: Google Pay otvara stvarni Googleov prozor, ali se novac ne naplaćuje.": "Test mode: Google Pay opens Google's real payment window, but no money is charged.",
+  "Testno plaćanje: dodirni gumb Google Pay na vrhu obrasca. Novac se ne naplaćuje.": "Test payment: tap the Google Pay button at the top of the form. No money is charged.",
 };
 const PreferencesContext = createContext({ language: "hr", appearance: "light", t: (text: string) => text });
 export const useCustomerPreferences = () => useContext(PreferencesContext);

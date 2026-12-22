@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type Stripe from 'stripe';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { cleanNickname, ownedBy, paymentsEnvFromToken, publicPaymentError, type PaymentMethodsState, type SavedCard } from './payment-methods';
+import { cleanNickname, ownedBy, paymentsEnvFromToken, publicPaymentError, type PaymentMethodsState, type SavedCard, type Wallet } from './payment-methods';
 import { createStripeClient, getStripeErrorMessage, resolveOrCreateCustomer } from './stripe.server';
 
 type Failure = { error: string };
@@ -33,7 +33,7 @@ export const listPaymentMethods = createServerFn({ method: 'GET' })
         const methods = await stripe.paymentMethods.list({ customer: customer.id, type: 'card', limit: 20 });
         for (const method of methods.data) { const card = toCard(method); if (card) cards.push(card); }
       }
-      return { cards, applePay: customers.some((customer) => customer.metadata?.['applePay'] === 'true') };
+      return { cards, applePay: customers.some((customer) => customer.metadata?.['applePay'] === 'true'), googlePay: customers.some((customer) => customer.metadata?.['googlePay'] === 'true') };
     } catch (error) { return failure(error); }
   });
 
@@ -92,13 +92,13 @@ export const removeSavedCard = createServerFn({ method: 'POST' })
 
 export const setApplePay = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ enabled: z.boolean() }).strict())
-  .handler(async ({ context, data }): Promise<{ applePay: boolean } | Failure> => {
+  .inputValidator(z.object({ enabled: z.boolean(), wallet: z.enum(['apple_pay', 'google_pay']) }).strict())
+  .handler(async ({ context, data }): Promise<{ wallet: Wallet; enabled: boolean } | Failure> => {
     try {
       const stripe = client();
       const existing = await customersOf(stripe, context.userId);
       const ids = existing.length ? existing.map((customer) => customer.id) : [await resolveOrCreateCustomer(stripe, { userId: context.userId })];
-      for (const id of ids) await stripe.customers.update(id, { metadata: { applePay: data.enabled ? 'true' : 'false' } });
-      return { applePay: data.enabled };
+      for (const id of ids) await stripe.customers.update(id, { metadata: { [data.wallet === 'apple_pay' ? 'applePay' : 'googlePay']: data.enabled ? 'true' : 'false' } });
+      return { wallet: data.wallet, enabled: data.enabled };
     } catch (error) { return failure(error); }
   });

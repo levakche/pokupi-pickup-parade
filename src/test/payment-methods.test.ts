@@ -22,3 +22,11 @@ describe('Saved payment methods', () => {
     expect(cleanNickname('x'.repeat(60))).toHaveLength(40);
   });
 });
+
+import { deviceWallet } from "@/lib/payment-methods";
+describe("Device wallet", () => {
+  it("offers Apple Pay on Apple devices and Google Pay on Samsung and other devices", () => {
+    expect(deviceWallet(true)).toBe("apple_pay");
+    expect(deviceWallet(false)).toBe("google_pay");
+  });
+});

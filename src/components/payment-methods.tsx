@@ -8,7 +8,8 @@ import { ChevronRight, CreditCard, FlaskConical, ShieldCheck, Smartphone } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { finishCardSetup, listPaymentMethods, removeSavedCard, setApplePay, startCardSetup } from "@/lib/payment-methods.functions";
-import { cardExpiry, type PaymentMethodsState } from "@/lib/payment-methods";
+import { cardExpiry, walletNames, type PaymentMethodsState, type Wallet } from "@/lib/payment-methods";
+import { useDeviceWallet } from "@/hooks/use-device-wallet";
 
 const token: string | undefined = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"];
 const isTest = Boolean(token?.startsWith("pk_test_"));
@@ -38,23 +39,25 @@ function MethodList({ language }: { language: string }) {
     if ("error" in result) throw new Error(result.error);
     return result;
   } });
-  const update = (change: (state: PaymentMethodsState) => PaymentMethodsState) => queryClient.setQueryData<PaymentMethodsState>(queryKey, (state) => change(state ?? { cards: [], applePay: false }));
+  const update = (change: (state: PaymentMethodsState) => PaymentMethodsState) => queryClient.setQueryData<PaymentMethodsState>(queryKey, (state) => change(state ?? { cards: [], applePay: false, googlePay: false }));
   const removeCard = useMutation({ mutationFn: async (id: string) => {
     const result = await remove({ data: { id } });
     if ("error" in result) throw new Error(result.error);
     update((state) => ({ ...state, cards: state.cards.filter((card) => card.id !== result.removed) }));
   } });
-  const toggleApplePay = useMutation({ mutationFn: async (enabled: boolean) => {
-    const result = await applePay({ data: { enabled } });
+  const device = useDeviceWallet();
+  const toggleWallet = useMutation({ mutationFn: async (change: { wallet: Wallet; enabled: boolean }) => {
+    const result = await applePay({ data: change });
     if ("error" in result) throw new Error(result.error);
-    update((state) => ({ ...state, applePay: result.applePay }));
+    update((state) => ({ ...state, [result.wallet === "apple_pay" ? "applePay" : "googlePay"]: result.enabled }));
   } });
   if (methods.isPending) return <p role="status" className="py-6">{tr("Učitavam načine plaćanja…", "Loading payment methods…")}</p>;
   if (methods.error) return <div className="space-y-4 py-6"><p role="alert">{tr("Načine plaćanja nije moguće učitati.", "Payment methods could not be loaded.")}</p><Button variant="outline" onClick={() => void methods.refetch()}>{tr("Pokušaj ponovno", "Try again")}</Button></div>;
-  const { cards, applePay: hasApplePay } = methods.data;
-  const hasSaved = cards.length > 0 || hasApplePay;
-  const busy = removeCard.isPending || toggleApplePay.isPending;
-  const error = removeCard.error ?? toggleApplePay.error;
+  const { cards } = methods.data;
+  const savedWallets = (["apple_pay", "google_pay"] as const).filter((wallet) => (wallet === "apple_pay" ? methods.data.applePay : methods.data.googlePay));
+  const hasSaved = cards.length > 0 || savedWallets.length > 0;
+  const busy = removeCard.isPending || toggleWallet.isPending;
+  const error = removeCard.error ?? toggleWallet.error;
   const removeButton = (label: string, onClick: () => void) => <Button variant="outline" size="sm" disabled={busy} aria-label={label} onClick={onClick} className="shrink-0 rounded-full text-destructive">{tr("Ukloni", "Remove")}</Button>;
   return <div className="space-y-10 py-4">
     {hasSaved && <section aria-labelledby="saved-methods">
@@ -68,17 +71,17 @@ function MethodList({ language }: { language: string }) {
           <div className="min-w-0 flex-1"><p className="truncate text-lg font-medium">{card.nickname || `${tr("Kartica završava na", "Card ending in")} ${card.last4}`}</p><p className="text-sm capitalize text-muted-foreground">{card.nickname ? `${card.brand} •••• ${card.last4} · ` : `${card.brand} · `}{cardExpiry(card)}</p></div>
           {editing && removeButton(`${tr("Ukloni karticu", "Remove card")} ${card.last4}`, () => removeCard.mutate(card.id))}
         </li>)}
-        {hasApplePay && <li className="flex min-h-20 items-center gap-4 py-4">
+        {savedWallets.map((wallet) => <li key={wallet} className="flex min-h-20 items-center gap-4 py-4">
           <Smartphone className="size-7 shrink-0 text-primary" aria-hidden="true" />
-          <div className="min-w-0 flex-1"><p className="text-lg font-medium">Apple Pay</p><p className="text-sm text-muted-foreground">{tr("Potvrđuješ na svom Apple uređaju pri plaćanju.", "Confirmed on your Apple device when you pay.")}</p></div>
-          {editing && removeButton(tr("Ukloni Apple Pay", "Remove Apple Pay"), () => toggleApplePay.mutate(false))}
-        </li>}
+          <div className="min-w-0 flex-1"><p className="text-lg font-medium">{walletNames[wallet]}</p><p className="text-sm text-muted-foreground">{wallet === "apple_pay" ? tr("Potvrđuješ na svom Apple uređaju pri plaćanju.", "Confirmed on your Apple device when you pay.") : tr("Potvrđuješ na svom uređaju pri plaćanju.", "Confirmed on your device when you pay.")}</p></div>
+          {editing && removeButton(`${tr("Ukloni", "Remove")} ${walletNames[wallet]}`, () => toggleWallet.mutate({ wallet, enabled: false }))}
+        </li>)}
       </ul>
     </section>}
     <section aria-labelledby="add-method">
       <h2 id="add-method" className={headingClass}>{tr("Dodaj novi način plaćanja", "Add new payment method")}</h2>
       <Link to="/profil" search={{ view: "payment-card" }} className={rowClass}><CreditCard className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Dodaj novu karticu", "Add new card")}</span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></Link>
-      {!hasApplePay && <button type="button" disabled={busy} onClick={() => toggleApplePay.mutate(true)} className={rowClass}><Smartphone className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Dodaj Apple Pay", "Add Apple Pay")}<span className="block text-sm font-normal text-muted-foreground">{tr("Dostupno na Apple uređajima", "Available on Apple devices")}</span></span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></button>}
+      {device && !savedWallets.includes(device) && <button type="button" disabled={busy} onClick={() => toggleWallet.mutate({ wallet: device, enabled: true })} className={rowClass}><Smartphone className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Dodaj", "Add")} {walletNames[device]}<span className="block text-sm font-normal text-muted-foreground">{device === "apple_pay" ? tr("Dostupno na Apple uređajima", "Available on Apple devices") : tr("Dostupno na Android uređajima i u Chromeu", "Available on Android devices and in Chrome")}</span></span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></button>}
       {isTest && <Link to="/profil" search={{ view: "payment-test" }} className={rowClass}><FlaskConical className="size-7 shrink-0" aria-hidden="true" /><span className="flex-1">{tr("Testno plaćanje", "Test payment")}</span><ChevronRight className="size-6 text-muted-foreground" aria-hidden="true" /></Link>}
     </section>
     {busy && <p role="status">{tr("Spremam…", "Saving…")}</p>}
@@ -142,7 +145,7 @@ function CardForm({ language }: { language: string }) {
     if (confirmed.error) throw new Error(confirmed.error.message ?? tr("Karticu nije moguće potvrditi.", "The card could not be confirmed."));
     const result = await finish({ data: { setupIntentId: confirmed.setupIntent.id, ...(nickname.trim() && { nickname }) } });
     if ("error" in result) throw new Error(result.error);
-    queryClient.setQueryData<PaymentMethodsState>(queryKey, (state) => ({ applePay: state?.applePay ?? false, cards: [...(state?.cards ?? []).filter((item) => item.id !== result.card.id), result.card] }));
+    queryClient.setQueryData<PaymentMethodsState>(queryKey, (state) => ({ applePay: state?.applePay ?? false, googlePay: state?.googlePay ?? false, cards: [...(state?.cards ?? []).filter((item) => item.id !== result.card.id), result.card] }));
     await navigate({ to: "/profil", search: { view: "payments" } });
   } });
   function submit(event: FormEvent) { event.preventDefault(); if (ready && !save.isPending) save.mutate(); }

@@ -6,6 +6,7 @@ import { readCustomerPreferences, saveCustomerPreferences } from "@/lib/customer
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const english: Record<string, string> = {
+  "Navigacija kupca": "Customer navigation",
   "Natrag na početnu": "Back to home",
   "Ponuda za": "Food in",
   "Unesi adresu +": "Enter address +",

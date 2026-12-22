@@ -140,7 +140,7 @@ export function CustomerBottomNav({ active }: { active: "home" | "discover" | "o
 
   return (
     <nav
-      aria-label="Navigacija kupca"
+      aria-label={t("Navigacija kupca")}
       className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-3xl border border-border/60 bg-card/75 p-2 shadow-lg backdrop-blur-xl md:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">

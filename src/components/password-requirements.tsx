@@ -1,11 +1,11 @@
 import { Check, X } from "lucide-react";
 import { passwordRequirements } from "@/lib/password-rules";
 
-export function PasswordRequirements({ password, id }: { password: string; id: string }) {
+export function PasswordRequirements({ password, id, translate = (text) => text }: { password: string; id: string; translate?: (text: string) => string }) {
   return (
     <ul
       id={id}
-      aria-label="Uvjeti lozinke"
+      aria-label={translate("Uvjeti lozinke")}
       className="space-y-1.5 pt-1 text-xs"
       aria-live="polite"
       aria-atomic="true"
@@ -20,8 +20,8 @@ export function PasswordRequirements({ password, id }: { password: string; id: s
           ) : (
             <X className="size-4 shrink-0" aria-hidden="true" />
           )}
-          <span className="sr-only">{rule.met ? "Ispunjeno: " : "Nije ispunjeno: "}</span>
-          <span>{rule.label}</span>
+          <span className="sr-only">{translate(rule.met ? "Ispunjeno:" : "Nije ispunjeno:")} </span>
+          <span>{translate(rule.label)}</span>
         </li>
       ))}
     </ul>

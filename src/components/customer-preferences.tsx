@@ -11,6 +11,10 @@ import { DemoPayment } from "@/components/demo-payment";
 import { PaymentMethods } from "@/components/payment-methods";
 
 const english: Record<string, string> = {
+  "Izvan područja ponude": "Out of service area",
+  "Na ovoj adresi još nema dostupnih restorana.": "There are no restaurants available at this address yet.",
+  "Unesi drugu adresu za novu ponudu.": "Enter another address to explore food nearby.",
+  "Trenutno je velika potražnja, očekuje se malo dulje čekanje.": "Demand is high right now. Expect a slightly longer wait.",
   "Centar za pomoć": "Help Center",
   "Kako ti možemo pomoći?": "What can we help with?",
   "Nedavne narudžbe": "Recent orders",

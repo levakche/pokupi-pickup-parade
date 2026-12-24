@@ -7,8 +7,10 @@ import { CustomerAddressPicker } from "@/components/customer-address-picker";
 import { AddressEntry } from "@/components/address-entry";
 import { useCustomerPreferences } from "@/components/customer-preferences";
 import { foodPages } from "@/lib/food-categories";
+import { restaurants } from "@/lib/demo-data";
+import { addressOutsideOffer } from "@/lib/home-availability";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin, Store, Clock3 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CustomerAddressHeader } from "@/components/customer-address-header";
 import { CustomerBottomNav } from "@/components/customer-shell";
@@ -29,6 +31,7 @@ const foodCategories = [
   { category: "Azijska", label: "Azijska", image: sushi.url },
   { category: "Zdravo", label: "Zdravo", image: salad.url },
   { category: "Pekara", label: "Pekara", image: croissant.url },
+  { category: "Kava", label: "Kava", image: coffee.url },
 ];
 const suggestions = [
   { category: "Pizza", label: "Pizza", image: pizza.url },
@@ -37,13 +40,15 @@ const suggestions = [
   { category: "Pekara", label: "Doručak", image: croissant.url },
 ];
 
-export function CustomerHome() {
+export function CustomerHome({ highDemand = false }: { highDemand?: boolean }) {
   const { t } = useCustomerPreferences();
   const isSignedIn = useCustomerSession();
   const { city = "", address: savedAddress = "" } = getRouteApi("/").useSearch();
   const navigate = useNavigate({ from: "/" });
   const selectedAddress = savedAddress;
   const [addressOpen, setAddressOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(false);
+  const outsideOffer = addressOutsideOffer(restaurants, city, addressOpen || editingAddress);
   const readSaved = useServerFn(getSavedAddress);
   const saved = useQuery({ queryKey: ["saved-address"], queryFn: () => readSaved(), enabled: isSignedIn, retry: false, staleTime: Infinity });
   useEffect(() => {
@@ -52,6 +57,7 @@ export function CustomerHome() {
     }
   }, [saved.data, savedAddress, city, navigate]);
   function chooseCity(value: string, chosenAddress: string) {
+    setEditingAddress(false);
     void navigate({ to: "/", search: (prev) => ({ ...prev, city: value, address: chosenAddress }) });
   }
   const [activeCategory, setActiveCategory] = useState("Sve");
@@ -87,7 +93,7 @@ export function CustomerHome() {
                   <CustomerAddressPicker address={savedAddress} onSave={(value, chosenAddress) => { chooseCity(value, chosenAddress); setAddressOpen(false); }} />
                 </CustomerAddressHeader>
               ) : (
-                <AddressEntry signedIn={false} initialAddress={savedAddress} onSave={chooseCity} />
+                <AddressEntry signedIn={false} initialAddress={savedAddress} onSave={chooseCity} onEditingChange={setEditingAddress} />
               )}
               {isSignedIn && saved.error && <p role="alert" className="mt-2 text-xs">{t("Spremljenu adresu nije moguće učitati. Unesi je ponovno.")}</p>}
               {city && !isSignedIn && (
@@ -96,6 +102,19 @@ export function CustomerHome() {
                 </p>
               )}
             </div>
+            {outsideOffer ? <section role="status" className="flex min-h-[58dvh] flex-col items-center justify-center px-2 py-16 text-center">
+              <div aria-hidden="true" className="relative mb-8 flex size-32 items-center justify-center rounded-full bg-primary-foreground/15">
+                <Store className="size-16" strokeWidth={1.5} />
+                <MapPin className="absolute bottom-3 right-3 size-10 rounded-full bg-primary p-1" />
+              </div>
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Izvan područja ponude")}</h1>
+              <p className="mt-4 max-w-sm text-base leading-7 text-primary-foreground/85">{t("Na ovoj adresi još nema dostupnih restorana.")}</p>
+              <p className="mt-2 text-sm text-primary-foreground/85">{t("Unesi drugu adresu za novu ponudu.")}</p>
+            </section> : <>
+            {highDemand && !addressOpen && !editingAddress && <div role="status" className="mt-5 flex items-start gap-3 rounded-2xl border border-primary-foreground/30 bg-primary-foreground/15 p-4 text-sm leading-6">
+              <Clock3 aria-hidden="true" className="mt-1 size-5 shrink-0" />
+              <p>{t("Trenutno je velika potražnja, očekuje se malo dulje čekanje.")}</p>
+            </div>}
             <h1 className="mt-6 text-center text-xl font-extrabold tracking-tight sm:text-3xl">
               {t("Što ti se danas jede?")}
             </h1>
@@ -135,10 +154,11 @@ export function CustomerHome() {
                 </DraggableCategory>
               ))}
             </div>
+            </>}
           </div>
-          <div aria-hidden="true" className="discovery-wave" />
+          {!outsideOffer && <div aria-hidden="true" className="discovery-wave" />}
         </section>
-        <section
+        {!outsideOffer && <section
           id="kolekcije"
           className="mx-auto max-w-5xl px-5 pb-8 pt-5 sm:px-8 sm:pb-12 sm:pt-7"
           aria-labelledby="suggestions-title"
@@ -196,7 +216,7 @@ export function CustomerHome() {
               className="absolute -right-12 -top-8 size-52 rounded-full bg-primary/10"
             />
           </button>
-        </section>
+        </section>}
       </main>
       <CustomerBottomNav active="home" />
     </div>

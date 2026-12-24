@@ -7,8 +7,9 @@ import { cityFromGuestAddress } from "@/lib/location";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-export function AddressEntry({ signedIn, initialAddress, onSave }: {
+export function AddressEntry({ signedIn, initialAddress, onSave, onEditingChange }: {
   signedIn: boolean; initialAddress: string; onSave: (city: string, address: string) => void;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const [text, setText] = useState(initialAddress);
   const [debounced, setDebounced] = useState("");
@@ -61,7 +62,7 @@ export function AddressEntry({ signedIn, initialAddress, onSave }: {
   });
   const showSuggestions = signedIn && !selected && debounced === text.trim() && debounced.length >= 3;
   return <form onSubmit={(event) => { event.preventDefault(); if (!save.isPending) { setError(""); save.mutate(); } }} className="space-y-3 text-card-foreground">
-    <Input aria-label="Ulica, kućni broj i grad" placeholder="Npr. Ilica 13, Zagreb" value={text} required minLength={4} maxLength={180} disabled={save.isPending} onChange={(event) => { setText(event.target.value); setSelected(null); setError(""); }} className="h-12 bg-card" />
+    <Input aria-label="Ulica, kućni broj i grad" placeholder="Npr. Ilica 13, Zagreb" value={text} required minLength={4} maxLength={180} disabled={save.isPending} onChange={(event) => { setText(event.target.value); setSelected(null); setError(""); onEditingChange?.(true); }} className="h-12 bg-card" />
     {showSuggestions && suggestions.isFetching && <p role="status" className="text-xs">Tražim prijedloge…</p>}
     {showSuggestions && suggestions.error && <p role="alert" className="text-xs">{suggestions.error.message}</p>}
     {showSuggestions && suggestions.data && <div aria-label="Prijedlozi adresa" className="rounded-xl border border-border bg-card p-1">

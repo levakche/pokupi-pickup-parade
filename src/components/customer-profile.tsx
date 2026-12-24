@@ -12,6 +12,7 @@ import { CustomerSettings, useCustomerPreferences } from "@/components/customer-
 import { CustomerAddressPicker } from "@/components/customer-address-picker";
 import { useCustomerAddress } from "@/hooks/use-customer-address";
 import { ChangePassword } from "@/components/change-password";
+import { CustomerHelp } from "@/components/customer-help";
 
 
 export function CustomerProfile() {
@@ -66,6 +67,7 @@ export function CustomerProfile() {
   const isSettingDetail = view === "language" || view === "appearance" || view === "payments" || isPaymentDetail;
   const isTopLevel = view === "account" || view === "settings" || view === "help" || view === "payments" || view === "addresses";
   const back = <Link to="/profil" search={isPaymentDetail ? { view: "payments" } : isTopLevel ? {} : isSettingDetail ? { view: "settings" } : { view: "account" }} aria-label={t(isPaymentDetail ? "Natrag na plaćanja" : isTopLevel ? "Natrag na profil" : isSettingDetail ? "Natrag na postavke" : "Natrag na račun")} className="flex size-11 items-center justify-center rounded-full bg-secondary text-primary"><ArrowLeft className="size-5" /></Link>;
+  if (isSignedIn && (view === "help" || view === "help-other" || view === "help-requests")) return <CustomerHelp view={view} />;
   return (
     <div className={`min-h-screen bg-background text-foreground ${view === "payment-card" ? "pb-10" : "pb-28"}`}>
       {!view && <div className="bg-primary text-primary-foreground"><div className="mx-auto max-w-3xl px-5 pb-10 pt-6 sm:px-8"><div className="flex justify-end"><Link to="/profil" search={{ view: "help" }} className="rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-5 py-3 text-sm font-semibold">{t("Pomoć")}</Link></div><p className="mt-8 text-3xl font-extrabold tracking-tight">{isSignedIn ? ` ${t("Bok")}, ${account?.name ?? "…"}!` : "Bok!"}</p></div></div>}

@@ -9,6 +9,7 @@ import { useCustomerPreferences } from "@/components/customer-preferences";
 import { foodPages } from "@/lib/food-categories";
 import { restaurants } from "@/lib/demo-data";
 import { addressOutsideOffer } from "@/lib/home-availability";
+import { supabase } from "@/integrations/supabase/client";
 
 import { ArrowRight, MapPin, Store, Clock3 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -40,7 +41,7 @@ const suggestions = [
   { category: "Pekara", label: "Doručak", image: croissant.url },
 ];
 
-export function CustomerHome({ highDemand = false }: { highDemand?: boolean }) {
+export function CustomerHome() {
   const { t } = useCustomerPreferences();
   const isSignedIn = useCustomerSession();
   const { city = "", address: savedAddress = "" } = getRouteApi("/").useSearch();
@@ -49,6 +50,18 @@ export function CustomerHome({ highDemand = false }: { highDemand?: boolean }) {
   const [addressOpen, setAddressOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState(false);
   const outsideOffer = addressOutsideOffer(restaurants, city, addressOpen || editingAddress);
+  const demand = useQuery({
+    queryKey: ["city-high-demand", city],
+    enabled: !!city.trim() && !outsideOffer && !addressOpen && !editingAddress,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("city_high_demand", { p_city: city });
+      if (error) throw new Error("Upozorenje o potražnji nije dostupno.");
+      return data;
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
   const readSaved = useServerFn(getSavedAddress);
   const saved = useQuery({ queryKey: ["saved-address"], queryFn: () => readSaved(), enabled: isSignedIn, retry: false, staleTime: Infinity });
   useEffect(() => {
@@ -111,7 +124,7 @@ export function CustomerHome({ highDemand = false }: { highDemand?: boolean }) {
               <p className="mt-4 max-w-sm text-base leading-7 text-primary-foreground/85">{t("Na ovoj adresi još nema dostupnih restorana.")}</p>
               <p className="mt-2 text-sm text-primary-foreground/85">{t("Unesi drugu adresu za novu ponudu.")}</p>
             </section> : <>
-            {highDemand && !addressOpen && !editingAddress && <div role="status" className="mt-5 flex items-start gap-3 rounded-2xl border border-primary-foreground/30 bg-primary-foreground/15 p-4 text-sm leading-6">
+            {demand.data === true && !demand.error && !addressOpen && !editingAddress && <div role="status" className="mt-5 flex items-start gap-3 rounded-2xl border border-primary-foreground/30 bg-primary-foreground/15 p-4 text-sm leading-6">
               <Clock3 aria-hidden="true" className="mt-1 size-5 shrink-0" />
               <p>{t("Trenutno je velika potražnja, očekuje se malo dulje čekanje.")}</p>
             </div>}

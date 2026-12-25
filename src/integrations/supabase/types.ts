@@ -343,6 +343,7 @@ export type Database = {
           name: string
         }[]
       }
+      city_high_demand: { Args: { p_city: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

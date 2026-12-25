@@ -104,5 +104,5 @@
 - [ ] Prikaz stvarno naplaćenih narudžbi odgovarajućem restoranu — čeka stvarnu ponudu i naplatu; postojeći primjeri ne smiju stići kuhinji.
 
 ## Dostupnost adrese i potražnja
-- [ ] Prikaz nedostupne adrese i povratak šest krugova tijekom unosa; provjera.
-- [ ] Automatsko upozorenje prema broju aktivnih narudžbi u gradu — čeka potvrdu praga vlasnika.
+- [x] Prikaz nedostupne adrese i povratak šest krugova tijekom unosa; provjera.
+- [x] Automatsko upozorenje prema broju aktivnih narudžbi u gradu — prag 30; stvarni odgovor i prikaz upozorenja provjereni.

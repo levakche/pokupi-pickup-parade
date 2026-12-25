@@ -11,6 +11,13 @@ import { DemoPayment } from "@/components/demo-payment";
 import { PaymentMethods } from "@/components/payment-methods";
 
 const english: Record<string, string> = {
+  "Dopusti pristup lokaciji": "Allow location access",
+  "Lokaciju uređaja koristimo za pronalazak tvoje adrese. Nakon nastavka preglednik može zatražiti dopuštenje. Adresa se sprema tek kada je potvrdiš.": "We use your device location to find your address. Your browser may ask for permission after you continue. Your address is only saved when you confirm it.",
+  "Ne sada": "Not now",
+  "Nastavi i dopusti lokaciju": "Continue and allow location",
+  "Pristup lokaciji je blokiran. U postavkama ove stranice u pregledniku dopusti lokaciju i provjeri da su lokacijske usluge uređaja uključene. Zatim pokušaj ponovno.": "Location access is blocked. Allow location in this website's browser settings and check that device location services are on. Then try again.",
+  "Traženje lokacije traje predugo. Pokušaj ponovno ili unesi adresu pretragom.": "Finding your location is taking too long. Try again or search for an address.",
+  "Trenutačnu lokaciju nije moguće odrediti. Provjeri lokacijske usluge uređaja ili unesi adresu pretragom.": "Your current location could not be determined. Check device location services or search for an address.",
   "Izvan područja ponude": "Out of service area",
   "Na ovoj adresi još nema dostupnih restorana.": "There are no restaurants available at this address yet.",
   "Unesi drugu adresu za novu ponudu.": "Enter another address to explore food nearby.",

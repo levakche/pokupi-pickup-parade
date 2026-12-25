@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCustomerPreferences } from "@/components/customer-preferences";
 export type MapPosition = { lat: number; lng: number };
-type MapInstance = { getCenter: () => { lat: () => number; lng: () => number } | undefined; panTo: (p: MapPosition) => void; addListener: (name: string, fn: () => void) => { remove: () => void } };
+type MapInstance = { getCenter: () => { lat: () => number; lng: () => number } | undefined; panTo: (p: MapPosition) => void; setZoom: (zoom: number) => void; addListener: (name: string, fn: () => void) => { remove: () => void } };
 type MapsApi = { Map: new (element: HTMLElement, options: object) => MapInstance };
 declare global { interface Window { google?: { maps: MapsApi }; pokupiMapsReady?: () => void; } }
 let loading: Promise<MapsApi> | undefined;
@@ -20,6 +20,7 @@ function loadMaps() {
 }
 export function AddressMap({ position, onMove }: { position: MapPosition | null; onMove: (position: MapPosition) => void }) {
   const ref = useRef<HTMLDivElement>(null); const map = useRef<MapInstance | null>(null); const callback = useRef(onMove); callback.current = onMove;
+  const latestPosition = useRef(position); latestPosition.current = position;
   const { t } = useCustomerPreferences(); const [error, setError] = useState(false);
   useEffect(() => {
     let active = true; let listener: { remove: () => void } | undefined;
@@ -27,13 +28,14 @@ export function AddressMap({ position, onMove }: { position: MapPosition | null;
     if (window.location.hostname === "localhost") { setError(true); return; }
     void loadMaps().then((api) => {
       if (!active || !ref.current) return;
-      const instance = new api.Map(ref.current, { center: position ?? { lat: 45.815, lng: 15.982 }, zoom: position ? 17 : 13, clickableIcons: false, gestureHandling: "greedy", disableDefaultUI: true, zoomControl: true });
+      const currentPosition = latestPosition.current;
+      const instance = new api.Map(ref.current, { center: currentPosition ?? { lat: 45.815, lng: 15.982 }, zoom: currentPosition ? 17 : 13, clickableIcons: false, gestureHandling: "greedy", disableDefaultUI: true, zoomControl: true });
       map.current = instance;
       listener = instance.addListener("dragend", () => { const c = instance.getCenter(); if (c) callback.current({ lat: c.lat(), lng: c.lng() }); });
     }).catch(() => active && setError(true));
     return () => { active = false; listener?.remove(); map.current = null; };
   }, []);
-  useEffect(() => { if (position) map.current?.panTo(position); }, [position]);
+  useEffect(() => { if (position && map.current) { map.current.panTo(position); map.current.setZoom(17); } }, [position?.lat, position?.lng]);
   return <div className="relative h-full min-h-56 bg-secondary">
     <div ref={ref} className="absolute inset-0" aria-label={t("Karta adrese")} />
     {!error && <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full"><span className="block size-9 rounded-full border-4 border-primary bg-card shadow-lg" /><span className="mx-auto block h-4 w-1 bg-primary" /></div>}

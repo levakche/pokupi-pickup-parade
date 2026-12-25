@@ -10,6 +10,7 @@ import { freshAddressCoordinates, type SavedCustomerAddress } from "@/lib/addres
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel, AlertDialogFooter } from "@/components/ui/alert-dialog";
 
 type Draft = { id?: string; address: string; city: string; building_type: "house" | "apartment" | "office" | "other"; floor: string; door: string; notes: string; label: string; latitude: number | null; longitude: number | null };
 export function CustomerAddressPicker({ address, onSave }: { address: string; onSave: (city: string, address: string) => void }) {
@@ -18,6 +19,7 @@ export function CustomerAddressPicker({ address, onSave }: { address: string; on
   const [text, setText] = useState(""); const [debounced, setDebounced] = useState(""); const [selected, setSelected] = useState<{ id: string; address: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null); const [position, setPosition] = useState<MapPosition | null>(null); const [error, setError] = useState("");
   const [locating, setLocating] = useState(false); const token = useRef("");
+  const [locationConsent, setLocationConsent] = useState(false);
   const list = useServerFn(listCustomerAddresses); const suggest = useServerFn(suggestAddress); const prepare = useServerFn(prepareCustomerAddress); const persist = useServerFn(saveAddressDetails); const select = useServerFn(selectCustomerAddress);
   const addresses = useQuery({ queryKey: ["customer-addresses"], queryFn: () => list(), staleTime: 60000, retry: false });
   const displayed = addresses.data?.find((a) => a.address === address);
@@ -46,15 +48,28 @@ export function CustomerAddressPicker({ address, onSave }: { address: string; on
     setPosition(coords); setError(""); setStep("details");
   }
   function locate() {
+    setError(""); setLocationConsent(true);
+  }
+  function requestLocation() {
     if (step === "list") setDraft(null);
     setError(""); if (!navigator.geolocation) { setError("Lokacija nije dostupna. Unesi adresu pretragom."); return; }
     setLocating(true); navigator.geolocation.getCurrentPosition((result) => {
       setLocating(false); const p = { lat: result.coords.latitude, lng: result.coords.longitude }; setPosition(p); resolve.mutate({ data: { position: p } });
-    }, () => { setLocating(false); setError("Dopusti lokaciju u pregledniku ili unesi adresu pretragom."); }, { timeout: 10000, maximumAge: 60000 });
+    }, (cause) => { setLocating(false); setError(cause.code === 1
+      ? "Pristup lokaciji je blokiran. U postavkama ove stranice u pregledniku dopusti lokaciju i provjeri da su lokacijske usluge uređaja uključene. Zatim pokušaj ponovno."
+      : cause.code === 3 ? "Traženje lokacije traje predugo. Pokušaj ponovno ili unesi adresu pretragom."
+      : "Trenutačnu lokaciju nije moguće odrediti. Provjeri lokacijske usluge uređaja ili unesi adresu pretragom."); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   }
   const feedback = <>{error && <p role="alert" className="mt-4 text-sm text-destructive">{t(error)}</p>}{busy && <p role="status" className="mt-4 text-sm text-muted-foreground">{t("Učitavam adresu…")}</p>}</>;
   const back = <button type="button" disabled={busy} aria-label={t("Natrag na adrese")} onClick={() => { setError(""); setStep(step === "details" ? "building" : "list"); }} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary focus-visible:outline-2 focus-visible:outline-ring"><ArrowLeft className="size-5" /></button>;
   return <div className="flex h-full flex-col overflow-hidden bg-background text-foreground">
+    <AlertDialog open={locationConsent} onOpenChange={setLocationConsent}>
+      <AlertDialogContent className="max-w-[calc(100%-2rem)] rounded-3xl sm:max-w-md">
+        <AlertDialogTitle>{t("Dopusti pristup lokaciji")}</AlertDialogTitle>
+        <AlertDialogDescription>{t("Lokaciju uređaja koristimo za pronalazak tvoje adrese. Nakon nastavka preglednik može zatražiti dopuštenje. Adresa se sprema tek kada je potvrdiš.")}</AlertDialogDescription>
+        <AlertDialogFooter><AlertDialogCancel>{t("Ne sada")}</AlertDialogCancel><AlertDialogAction onClick={requestLocation}>{t("Nastavi i dopusti lokaciju")}</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     {(step === "list" || step === "building" || step === "map") && <div className="relative min-h-56 flex-1"><AddressMap position={shownPosition} onMove={setPosition} />{step !== "list" && <div className="absolute left-5 top-5">{back}</div>}<Button variant="secondary" size="icon" disabled={busy} aria-label={t("Trenutačna lokacija")} onClick={locate} className="absolute bottom-6 right-5 rounded-full"><Navigation className="size-5" /></Button></div>}
     <div className={cn("overflow-y-auto px-5 pb-7 pt-6 sm:px-7", (step === "list" || step === "building" || step === "map") && "relative -mt-4 max-h-[58%] rounded-t-[2rem] bg-background")}>
       {step === "list" ? <>

@@ -12,6 +12,28 @@ beforeEach(() => { calls.list.mockResolvedValue([row]); calls.select.mockResolve
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 function setup() { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); const onSave = vi.fn(); render(<QueryClientProvider client={client}><CustomerAddressPicker address={row.address} onSave={onSave} /></QueryClientProvider>); return { client, onSave }; }
 describe("Private address picker", () => {
+ it("traži privolu prije pristupa lokaciji i omogućuje odustajanje", () => {
+  const request = vi.fn();
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: request } });
+  setup();
+  fireEvent.click(screen.getAllByRole("button", { name: /^Trenutačna lokacija$/ })[0]!);
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Ne sada" }));
+  expect(request).not.toHaveBeenCalled();
+  expect(calls.prepare).not.toHaveBeenCalled();
+ });
+ it("nakon odbijanja daje uputu za dopuštenje bez spremanja adrese", async () => {
+  const request = vi.fn((_success: unknown, fail: (cause: { code: number }) => void) => fail({ code: 1 }));
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: request } });
+  setup();
+  fireEvent.click(screen.getAllByRole("button", { name: /^Trenutačna lokacija$/ })[0]!);
+  fireEvent.click(screen.getByRole("button", { name: "Nastavi i dopusti lokaciju" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Pristup lokaciji je blokiran.");
+  expect(request).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  expect(calls.prepare).not.toHaveBeenCalled();
+  expect(calls.save).not.toHaveBeenCalled();
+ });
  it("creates a new address from current location after leaving an edit", async () => {
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (success: (value: unknown) => void) => success({ coords: { latitude: 45.8, longitude: 15.9 } }) } });
   calls.prepare.mockResolvedValue({ address: "Vlaška 28, Zagreb", city: "Zagreb", latitude: 45.8, longitude: 15.9 });
@@ -20,6 +42,7 @@ describe("Private address picker", () => {
   fireEvent.click(screen.getByRole("button", { name: "Natrag na adrese" }));
   fireEvent.click(screen.getByRole("button", { name: "Natrag na adrese" }));
   fireEvent.click(screen.getAllByRole("button", { name: /^Trenutačna lokacija$/ })[0]!);
+  fireEvent.click(screen.getByRole("button", { name: "Nastavi i dopusti lokaciju" }));
   fireEvent.click(await screen.findByRole("button", { name: /^Kuća$/ }));
   fireEvent.click(screen.getByRole("button", { name: "Spremi adresu" }));
   await waitFor(() => expect(calls.save).toHaveBeenCalled());

@@ -106,3 +106,8 @@
 ## Dostupnost adrese i potražnja
 - [x] Prikaz nedostupne adrese i povratak šest krugova tijekom unosa; provjera.
 - [x] Automatsko upozorenje prema broju aktivnih narudžbi u gradu — prag 30; stvarni odgovor i prikaz upozorenja provjereni.
+
+## Dorada admin panela
+- [ ] Desni hamburger izbornik za sve postojeće admin podstranice i uredniji raspored.
+- [ ] Priprema Excela po odabranom razdoblju, stvarni statusi i zasebno preuzimanje; obje ulazne točke.
+- [ ] Testovi stanja i provjera mobilnog/desktop prikaza te sadržaja preuzete datoteke.

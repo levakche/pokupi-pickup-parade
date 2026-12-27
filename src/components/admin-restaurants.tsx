@@ -15,8 +15,9 @@ import { createRestaurant, savePayout, setPayoutPaid, setRestaurantFrozen } from
 import { DISCOUNT_THRESHOLD } from "@/lib/commission";
 import { formatPrice } from "@/lib/demo-data";
 import { downloadBlob } from "@/lib/download";
-import { exportPeriods, payoutFileName, payoutSheetRows } from "@/lib/payout-export";
-import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodEnd, periodLabel } from "@/lib/payouts";
+import { exportPeriods } from "@/lib/payout-export";
+import { AdminPayoutExport } from "@/components/admin-payout-export";
+import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodLabel } from "@/lib/payouts";
 
 export type AdminTab = "pregled" | "restorani" | "isplate" | "prijave";
 export type AdminSearch = { tab: AdminTab; restoran?: string; razdoblje?: string };
@@ -77,30 +78,13 @@ function useSettle() {
 }
 const saveFailed = () => toast.error("Spremanje nije uspjelo. Pokušajte ponovno.");
 
-async function downloadPayoutSheet(row: PayoutRow) {
-  try {
-    const { data, error } = await supabase.rpc("admin_period_orders", { p_restaurant_id: row.restaurant.id, p_period_start: row.period, p_period_end: periodEnd(row.period) });
-    if (error) throw new Error("orders unavailable");
-    if (data.length === 0) { toast.info("U tom razdoblju restoran nema naplaćenih narudžbi."); return; }
-    const { rate } = payoutSummary(row.grossCents, row.orders, isPeriodClosed(row.period, new Date()));
-    const rows = payoutSheetRows(data.map((order) => ({ code: order.code, subtotalCents: order.subtotal_cents })), rate);
-    const { default: writeXlsxFile } = await import("write-excel-file/browser");
-    const bold = (index: number) => (index === 0 || index === rows.length - 1 ? { fontWeight: "bold" as const } : {});
-    const blob = await writeXlsxFile(rows.map(([label, value], index) => [{ value: label, ...bold(index) }, typeof value === "number" ? { value, type: Number, format: "0.00", ...bold(index) } : { value, align: "right" as const, ...bold(index) }]), { columns: [{ width: 22 }, { width: 24 }], sheet: "Narudžbe" }).toBlob();
-    downloadBlob(blob, payoutFileName(row.restaurant.id, row.period));
-    toast.success("Excel tablica je preuzeta");
-  } catch {
-    toast.error("Excel tablicu nije moguće izraditi. Pokušajte ponovno.");
-  }
-}
-
 function LoadState({ error }: { error: Error | null }) {
   return error ? <p role="alert" className="mt-4 text-sm text-destructive">{error.message}</p> : <p role="status" className="mt-4 text-sm text-muted-foreground">Učitavam podatke…</p>;
 }
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
+    <div className="rounded-xl border border-border bg-card p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-2 font-display text-3xl font-bold">{value}</p>
       {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
@@ -129,7 +113,7 @@ export function AdminOverview() {
   }
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="grid gap-4 sm:flex sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{periodLabel(data.current)}</p>
           <h1 className="mt-2 font-display text-4xl font-bold">Pregled sustava</h1>
@@ -153,6 +137,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
   const [creating, setCreating] = useState(false);
   const [freezing, setFreezing] = useState<Restaurant | null>(null);
   const [exporting, setExporting] = useState<Restaurant | null>(null);
+  const [exportPeriod, setExportPeriod] = useState<string | null>(null);
   const create = useServerFn(createRestaurant);
   const freeze = useServerFn(setRestaurantFrozen);
   const createMutation = useMutation({ mutationFn: (input: { name: string; cuisine: string; email: string; street: string; city: string }) => create({ data: input }), onError: saveFailed, onSuccess: async (result) => { if (await settle(result, "Restoran je dodan, poveznica za lozinku je poslana")) setCreating(false); } });
@@ -168,7 +153,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
 
   return (
     <section aria-labelledby="admin-restaurants">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="grid gap-4 sm:flex sm:items-end sm:justify-between">
         <div>
           <h1 id="admin-restaurants" className="font-display text-3xl font-bold sm:text-4xl">Restorani</h1>
           <p className="mt-2 text-muted-foreground">Klik na naziv restorana otvara Excel tablice po razdoblju. Zamrznuti restoran nestaje iz ponude i ne može primati narudžbe.</p>
@@ -176,7 +161,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
         <Button onClick={() => setCreating(true)} className="rounded-2xl"><Plus className="h-4 w-4" /> Novi restoran</Button>
       </div>
       {!data.ready ? <LoadState error={data.error} /> : data.restaurants.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Još nema restorana.</p> : (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
@@ -185,7 +170,7 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
               <tbody className="divide-y divide-border">
                 {data.restaurants.map((restaurant) => (
                   <tr key={restaurant.id}>
-                    <td className="px-5 py-4"><button type="button" onClick={() => setExporting(restaurant)} className="flex min-h-11 items-center gap-2 rounded-xl text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"><FileSpreadsheet className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{restaurant.name}</button>{restaurant.cuisine && <p className="text-xs text-muted-foreground">{restaurant.cuisine}</p>}</td>
+                    <td className="px-5 py-4"><button type="button" onClick={() => { setExporting(restaurant); setExportPeriod(null); }} className="flex min-h-11 items-center gap-2 rounded-xl text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"><FileSpreadsheet className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{restaurant.name}</button>{restaurant.cuisine && <p className="text-xs text-muted-foreground">{restaurant.cuisine}</p>}</td>
                     <td className="px-5 py-4 text-muted-foreground">{restaurant.address}{restaurant.contact_email && <span className="block break-all text-xs">{restaurant.contact_email}</span>}</td>
                     <td className="px-5 py-4"><StatusBadge tone={restaurant.is_frozen ? "off" : "good"}>{restaurant.is_frozen ? "Zamrznut" : "Aktivan"}</StatusBadge></td>
                     <td className="px-5 py-4">
@@ -228,9 +213,10 @@ export function AdminRestaurants({ onNavigate }: { onNavigate: (search: AdminSea
               {exportPeriods(data.current, data.recordedFor(exporting.id)).map((period) => {
                 const row = data.payoutFor(exporting, period);
                 return (
-                  <li key={period} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border p-3">
+                  <li key={period} className="grid gap-3 rounded-xl border border-border p-4">
                     <div className="min-w-0"><p className="font-semibold">{periodLabel(period)}</p><p className="text-xs text-muted-foreground">Promet {money(row.grossCents)} · narudžbi {row.orders}</p></div>
-                    <Button variant="outline" size="sm" className="rounded-xl" aria-label={`Preuzmi Excel za ${periodLabel(period)}`} onClick={() => void downloadPayoutSheet(row)}><Download className="h-4 w-4" /> Excel</Button>
+                    <Button variant="outline" size="sm" aria-expanded={exportPeriod === period} onClick={() => setExportPeriod(period)}>Odaberi razdoblje {periodLabel(period)}</Button>
+                    {exportPeriod === period && <AdminPayoutExport key={period} input={{ restaurantId: exporting.id, period, grossCents: row.grossCents, orders: row.orders }} />}
                   </li>
                 );
               })}
@@ -291,7 +277,7 @@ export function AdminPayouts({ restaurantId, period, onNavigate }: { restaurantI
         <Stat label="Za isplatu" value={money(totals.payout)} />
       </div>
       {rows.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">Nema isplata za odabrani prikaz.</p> : (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
@@ -364,9 +350,10 @@ function PayoutDetails({ row }: { row: PayoutRow }) {
         <div className="flex flex-wrap gap-2">
           {!paid && <Button type="submit" disabled={!valid || !changed || busy} className="rounded-2xl">{saveMutation.isPending ? "Spremam…" : "Spremi promet"}</Button>}
           <Button type="button" variant="outline" disabled={busy || (!paid && changed)} onClick={() => markMutation.mutate(!paid)} className="rounded-2xl">{paid ? "Vrati na čekanje" : "Označi isplaćeno"}</Button>
-          <Button type="button" variant="outline" onClick={() => void downloadPayoutSheet(row)} className="rounded-2xl"><Download className="h-4 w-4" /> Preuzmi tablicu narudžbi</Button>
+
         </div>
       </form>
+      <AdminPayoutExport input={{ restaurantId: row.restaurant.id, period: row.period, grossCents: row.grossCents, orders: row.orders }} disabled={changed || busy} />
     </DialogContent>
   );
 }

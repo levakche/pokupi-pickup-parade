@@ -113,6 +113,20 @@
       "when": 1798160620214,
       "tag": "0015_city_high_demand",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798458423107,
+      "tag": "0016_merchant_profiles_and_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798458467623,
+      "tag": "0017_merchant_branding_access",
+      "breakpoints": true
     }
   ]
 }

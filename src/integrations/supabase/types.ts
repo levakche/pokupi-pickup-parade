@@ -143,6 +143,39 @@ export type Database = {
           },
         ]
       }
+      merchant_catalog_options: {
+        Row: {
+          active: boolean
+          id: string
+          kind: string
+          name: string
+          parent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          id?: string
+          kind: string
+          name: string
+          parent_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          parent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_catalog_options_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_catalog_options"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_applications: {
         Row: {
           company_iban: string
@@ -211,6 +244,37 @@ export type Database = {
         }
         Relationships: []
       }
+      restaurant_catalog_selections: {
+        Row: {
+          option_id: string
+          restaurant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          option_id: string
+          restaurant_id: string
+        }
+        Update: {
+          option_id?: string
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_catalog_selections_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_catalog_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "restaurant_catalog_selections_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       restaurant_payouts: {
         Row: {
           gross_cents: number
@@ -256,34 +320,94 @@ export type Database = {
       restaurants: {
         Row: {
           address: string
+          business_oib: string
           contact_email: string | null
+          cover_path: string
           created_at: string
           cuisine: string
+          delivery_available: boolean
+          description: string
+          holiday_hours: NonNullable<Json>
           id: string
           is_frozen: boolean
+          latitude: number | null
+          legal_name: string
+          logo_path: string
+          longitude: number | null
+          max_orders_per_slot: number
+          minimum_order_cents: number
           name: string
+          opening_hours: NonNullable<Json>
           owner_user_id: string | null
+          phone: string
+          pickup_available: boolean
+          postal_code: string
+          preparation_minutes: number
+          profile_ready: boolean
+          street_address: string
+          temporarily_closed: boolean
+          website: string
         }
         ComputedFields: never
         Insert: {
           address: string
+          business_oib?: string
           contact_email?: string | null
+          cover_path?: string
           created_at?: string
           cuisine?: string
+          delivery_available?: boolean
+          description?: string
+          holiday_hours?: NonNullable<Json>
           id?: string
           is_frozen?: boolean
+          latitude?: number | null
+          legal_name?: string
+          logo_path?: string
+          longitude?: number | null
+          max_orders_per_slot?: number
+          minimum_order_cents?: number
           name: string
+          opening_hours?: NonNullable<Json>
           owner_user_id?: string | null
+          phone?: string
+          pickup_available?: boolean
+          postal_code?: string
+          preparation_minutes?: number
+          profile_ready?: boolean
+          street_address?: string
+          temporarily_closed?: boolean
+          website?: string
         }
         Update: {
           address?: string
+          business_oib?: string
           contact_email?: string | null
+          cover_path?: string
           created_at?: string
           cuisine?: string
+          delivery_available?: boolean
+          description?: string
+          holiday_hours?: NonNullable<Json>
           id?: string
           is_frozen?: boolean
+          latitude?: number | null
+          legal_name?: string
+          logo_path?: string
+          longitude?: number | null
+          max_orders_per_slot?: number
+          minimum_order_cents?: number
           name?: string
+          opening_hours?: NonNullable<Json>
           owner_user_id?: string | null
+          phone?: string
+          pickup_available?: boolean
+          postal_code?: string
+          preparation_minutes?: number
+          profile_ready?: boolean
+          street_address?: string
+          temporarily_closed?: boolean
+          website?: string
         }
         Relationships: []
       }
@@ -351,6 +475,27 @@ export type Database = {
         }
         Returns: boolean
       }
+      public_merchant_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          cover_path: string
+          cuisine: string
+          delivery_available: boolean
+          description: string
+          holiday_hours: Json
+          id: string
+          logo_path: string
+          minimum_order_cents: number
+          name: string
+          opening_hours: Json
+          pickup_available: boolean
+          preparation_minutes: number
+          profile_ready: boolean
+          selections: Json
+          temporarily_closed: boolean
+        }[]
+      }
       save_address_details: {
         Args: { p_data: Json; p_id: string }
         Returns: {
@@ -374,6 +519,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_merchant_profile: {
+        Args: { p_data: Json; p_option_ids: string[]; p_restaurant_id: string }
+        Returns: undefined
       }
       select_saved_address: {
         Args: { p_id: string }

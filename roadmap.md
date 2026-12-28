@@ -111,3 +111,9 @@
 - [x] Desni hamburger izbornik za sve postojeće admin podstranice i uredniji raspored.
 - [x] Priprema Excela po odabranom razdoblju, stvarni statusi i zasebno preuzimanje; obje ulazne točke.
 - [x] Testovi stanja i provjera mobilnog/desktop prikaza te sadržaja preuzete datoteke (simulirani admin podaci, bez promjene stvarnih računa).
+
+## Standardizirani profil restorana
+- [ ] Središnji katalog, relacije i vlasnički zaštićeno spremanje profila.
+- [ ] Admin uređivanje opcija i strukturirani profil s radnim vremenom i slikama.
+- [ ] Povezani prikaz i filtri kupčeve ponude bez promjene probnih cijena.
+- [ ] Testovi, pregled sigurnosti i mobilna/desktop provjera.

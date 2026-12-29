@@ -19,7 +19,7 @@ import { exportPeriods } from "@/lib/payout-export";
 import { AdminPayoutExport } from "@/components/admin-payout-export";
 import { currentPeriodStart, isPeriodClosed, parseEuros, payoutSummary, periodLabel } from "@/lib/payouts";
 
-export type AdminTab = "pregled" | "restorani" | "isplate" | "prijave";
+export type AdminTab = "pregled" | "restorani" | "isplate" | "prijave" | "katalog";
 export type AdminSearch = { tab: AdminTab; restoran?: string; razdoblje?: string };
 type Restaurant = { id: string; name: string; cuisine: string; address: string; is_frozen: boolean; contact_email: string | null };
 type PayoutRow = { restaurant: Restaurant; period: string; orders: number; grossCents: number; paidAt: string | null };

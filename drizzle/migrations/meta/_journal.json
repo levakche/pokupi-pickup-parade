@@ -127,6 +127,13 @@
       "when": 1798458467623,
       "tag": "0017_merchant_branding_access",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798505841694,
+      "tag": "0018_merchant_private_business_fields",
+      "breakpoints": true
     }
   ]
 }

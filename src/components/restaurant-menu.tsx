@@ -1,3 +1,4 @@
+import { MerchantPublicImage } from "@/components/merchant-public-image";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Bike, Check, ChevronRight, Clock3, MapPin, Minus, Plus, Store } from "lucide-react";
@@ -65,11 +66,10 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
         <section className="mx-auto mt-5 max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-soft">
             <div className="relative h-56 sm:h-72">
-              <img
-                src={restaurant.image}
-                alt={restaurant.name}
-                loading="eager"
-                fetchPriority="high"
+              <MerchantPublicImage
+                id={restaurant.id}
+                fallback={restaurant.image}
+                high
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-linear-to-t from-foreground/65 via-transparent to-transparent" />

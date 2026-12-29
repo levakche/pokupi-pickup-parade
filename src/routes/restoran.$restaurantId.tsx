@@ -3,6 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { RestaurantMenu } from "@/components/restaurant-menu";
 import { useCustomerPreferences } from "@/components/customer-preferences";
 import { useFrozenRestaurants } from "@/hooks/use-frozen-restaurants";
+import { useMerchantOffer } from "@/hooks/use-merchant-offer";
+import { MerchantPublicImage } from "@/components/merchant-public-image";
 import { getRestaurant } from "@/lib/demo-data";
 
 export const Route = createFileRoute("/restoran/$restaurantId")({
@@ -27,10 +29,13 @@ export const Route = createFileRoute("/restoran/$restaurantId")({
 
 function RestaurantMenuRoute() {
   const { restaurantId } = Route.useParams();
-  const restaurant = getRestaurant(restaurantId);
+  const offer = useMerchantOffer();
+  const restaurant = offer.rows.find(r=>r.id===restaurantId);
   const frozen = useFrozenRestaurants();
   const { t } = useCustomerPreferences();
 
+  if (offer.isPending) return <p role="status" className="p-6">Učitavam restoran…</p>;
+  if (offer.error) return <p role="alert" className="p-6">Restoran nije moguće učitati.<button onClick={()=>void offer.refetch()}>Pokušaj ponovno</button></p>;
   if (restaurant && frozen.includes(restaurant.id)) {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6 text-center">
@@ -58,5 +63,6 @@ function RestaurantMenuRoute() {
     );
   }
 
+  if (!restaurant.menu.length) return <main className="mx-auto max-w-3xl px-5 py-8"><MerchantPublicImage id={restaurant.id} className="aspect-[1.8] w-full rounded-xl object-cover" high/><h1 className="mt-5 text-3xl font-bold">{restaurant.name}</h1><p className="mt-2">{restaurant.cuisine} · {restaurant.address}</p><p className="mt-4">{restaurant.description}</p><p role="status" className="mt-6">Jelovnik još nije dostupan za naručivanje.</p><Link to="/" className="mt-6 inline-block underline">Natrag na početnu</Link></main>;
   return <RestaurantMenu restaurant={restaurant} />;
 }

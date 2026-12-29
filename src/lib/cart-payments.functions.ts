@@ -1,3 +1,4 @@
+import { merchantOrderingError, type PublicMerchant } from "./merchant-profile";
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -17,8 +18,11 @@ export const createCartTestPayment = createServerFn({ method: 'POST' })
       if (!details) throw new Error('Cart is empty.');
       const staff = await context.supabase.from("user_roles").select("role").in("role", ["admin", "restaurant"]).limit(1);
       if (staff.error || staff.data.length > 0) return { error: "Ovaj račun ne može naručivati." };
-      const frozen = await context.supabase.from("restaurants").select("id").eq("id", details.restaurant.id).eq("is_frozen", true).maybeSingle();
-      if (frozen.error || frozen.data) return { error: "Restoran trenutačno ne prima narudžbe." };
+      const profiles = await context.supabase.rpc("public_merchant_profiles");
+      if (profiles.error) return { error: "Ponudu nije moguće provjeriti. Pokušaj ponovno." };
+      const merchant = profiles.data.find(p=>p.id===details.restaurant.id);
+      const orderingError = merchantOrderingError(merchant as unknown as PublicMerchant | undefined, data.mode, details.subtotalCents, undefined);
+      if (orderingError) return { error: orderingError };
       const totals = orderTotals(details, data.mode);
       const stripe = createStripeClient('sandbox');
       const customer = await resolveOrCreateCustomer(stripe, { userId: context.userId });

@@ -7,7 +7,7 @@ export function useFrozenRestaurants(): string[] {
     queryKey: ["frozen-restaurants"],
     staleTime: 60_000,
     queryFn: async () => {
-      const { data: rows, error } = await supabase.from("restaurants").select("id").eq("is_frozen", true).limit(1000);
+      const { data: rows, error } = await supabase.rpc("public_frozen_restaurant_ids");
       if (error) throw new Error("Frozen restaurants unavailable");
       return rows.map((row) => row.id);
     },

@@ -1,3 +1,7 @@
+import { useMerchantOffer } from "@/hooks/use-merchant-offer";
+import { filterMerchantOffer } from "@/lib/merchant-profile";
+import { MerchantOfferFilters } from "@/components/merchant-offer-filters";
+import { MerchantPublicImage } from "@/components/merchant-public-image";
 import { useRef, useState } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronUp, Footprints, Search } from "lucide-react";
@@ -16,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 function RestaurantCard({ restaurant, compact, tile, t }: { restaurant: Restaurant; compact: boolean; tile: boolean; t: (text: string) => string }) {
   return <Link to="/restoran/$restaurantId" params={{ restaurantId: restaurant.id }} className={cn("block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring", compact ? "flex min-h-28 items-center gap-4 border border-border bg-card p-3 shadow-sm" : "group")}>
-    <img src={restaurant.image} alt="" width={compact || tile ? 160 : 640} height={compact || tile ? 160 : 360} loading="lazy" className={cn("object-cover", compact ? "size-20 shrink-0 rounded-xl" : tile ? "aspect-square w-full rounded-2xl" : "aspect-[1.8] w-full rounded-2xl")} />
+    <MerchantPublicImage id={restaurant.id} fallback={restaurant.image} className={cn("object-cover", compact ? "size-20 shrink-0 rounded-xl" : tile ? "aspect-square w-full rounded-2xl" : "aspect-[1.8] w-full rounded-2xl")} />
     <div className={cn("min-w-0", !compact && "mt-3")}><h3 className={cn("font-bold", compact ? "text-base" : "text-lg")}>{restaurant.name}</h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(restaurant.cuisine)} · {restaurant.prepTime}</p>
       <p className="mt-2 flex items-center gap-1.5 text-xs font-medium"><Footprints className="size-3.5 shrink-0" />{t(restaurant.open ? "Za preuzimanje" : "Trenutno zatvoreno")}</p>
@@ -51,7 +55,9 @@ export function DiscoverPage() {
   const [addressOpen, setAddressOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const frozen = useFrozenRestaurants();
-  const rows = categoryRestaurants(restaurants.filter((item) => !frozen.includes(item.id)), "Sve", city, q, false, "name");
+  const offer = useMerchantOffer();
+  const filters = api.useSearch();
+  const rows = categoryRestaurants(filterMerchantOffer(offer.rows.filter((item) => !frozen.includes(item.id)), offer.profiles, filters), "Sve", city, q, false, "name");
   return <div ref={top} className="pokupi-discovery min-h-screen bg-background pb-28 text-foreground">
     <div className="relative overflow-hidden bg-primary pb-16 text-primary-foreground">
       {signedIn ? <CustomerAddressHeader address={address} open={addressOpen} onOpenChange={setAddressOpen}><CustomerAddressPicker address={address} onSave={(nextCity, nextAddress) => { setAddressOpen(false); void navigate({ search: (prev) => ({ ...prev, city: nextCity, address: nextAddress }) }); }} /></CustomerAddressHeader> : <div className="mx-auto max-w-5xl px-5 pt-5"><Link to="/" search={{ city, address }} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary-foreground/30 px-5"><ArrowLeft className="size-4" />{address || t("Unesi adresu +")}</Link></div>}
@@ -59,6 +65,8 @@ export function DiscoverPage() {
     </div>
     <main className="mx-auto max-w-5xl">
       <div className="sticky top-0 z-20 -mt-7 bg-background/90 px-5 py-2 backdrop-blur-xl sm:px-8"><div className="relative"><Search className="absolute left-4 top-4 size-5 text-muted-foreground" /><Input aria-label={t("Pretraži Pokupi")} placeholder={t("Pretraži Pokupi")} value={q} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, q: event.target.value }), replace: true }); }} className="h-14 rounded-full border-border bg-secondary pl-12 text-base" /></div></div>
+      <MerchantOfferFilters value={filters} onChange={next=>void navigate({search:prev=>({...prev,...next})})}/>
+      {offer.error && <p role="alert" className="px-5">{t("Ponudu nije moguće učitati.")}<button onClick={()=>void offer.refetch()}>{t("Pokušaj ponovno")}</button></p>}
       {isLoading && <p role="status" className="px-5 py-4 text-sm">{t("Učitavam spremljenu adresu…")}</p>}
       {error && <p role="alert" className="px-5 py-4 text-sm text-destructive">{t("Spremljenu adresu nije moguće učitati. Pokušaj ponovno na početnoj.")}</p>}
       {!city ? <section className="m-5 rounded-3xl bg-secondary p-6"><h2 className="text-xl font-bold">{t("Što ima u tvojoj blizini?")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Unesi adresu da prikažemo ponudu za tvoj grad.")}</p>{signedIn ? <button type="button" onClick={() => setAddressOpen(true)} className="mt-5 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground">{t("Unesi adresu +")}</button> : <Link to="/" className="mt-5 inline-flex rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground">{t("Unesi adresu +")}</Link>}</section> : rows.length === 0 ? <section role="status" className="px-5 py-12"><h2 className="text-xl font-bold">{t("Nema rezultata za ovaj odabir")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Pokušaj s drugom kategorijom ili ukloni filtre. Ponuda je zasad dostupna samo za Zagreb.")}</p></section> : discoverySections.map((section) => <DiscoverySection key={section.id} section={section} rows={rows} />)}

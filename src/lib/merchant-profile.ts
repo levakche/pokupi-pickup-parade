@@ -48,8 +48,19 @@ export function merchantOpen(p:PublicMerchant,now=new Date()) {
 }
 export function mergeMerchantOffer(bundled:Restaurant[],profiles:PublicMerchant[]):Restaurant[] {
  const live=profiles.filter(p=>p.profile_ready);
- return [...bundled.map(r=>{const p=live.find(p=>p.id===r.id);return p?{...r,name:p.name,address:p.address,cuisine:p.cuisine,description:p.description||r.description,categories:p.selections.filter(o=>o.kind==='food').map(o=>o.name),delivery:p.delivery_available,prepTime:`${p.preparation_minutes} min`,open:merchantOpen(p)}:r;}),...live.filter(p=>!bundled.some(r=>r.id===p.id)).map(p=>({id:p.id,name:p.name,cuisine:p.cuisine,categories:p.selections.filter(o=>o.kind==='food').map(o=>o.name),address:p.address,description:p.description,image:'',distance:'',prepTime:`${p.preparation_minutes} min`,open:merchantOpen(p),delivery:p.delivery_available,deliveryFee:0,menu:[]}))];
+ return [...bundled.map(r=>{const p=live.find(p=>p.id===r.id);return p?{...r,name:p.name,address:p.address,cuisine:p.selections.filter(o=>o.kind==='cuisine').map(o=>o.name).join(', '),description:p.description||r.description,categories:p.selections.filter(o=>o.kind==='food').flatMap(o=>[o.name,...({ 'food-pizza':['Pizza'],'food-burgeri':['Burgeri'],'food-azijska':['Azijska'],'food-zdravo':['Zdravo'],'food-pekara':['Pekara'],'food-kava':['Kava'] }[o.id]??[])]),delivery:p.delivery_available,prepTime:`${p.preparation_minutes} min`,open:merchantOpen(p)}:r;}),...live.filter(p=>!bundled.some(r=>r.id===p.id)).map(p=>({id:p.id,name:p.name,cuisine:p.selections.filter(o=>o.kind==='cuisine').map(o=>o.name).join(', '),categories:p.selections.filter(o=>o.kind==='food').flatMap(o=>[o.name,...({ 'food-pizza':['Pizza'],'food-burgeri':['Burgeri'],'food-azijska':['Azijska'],'food-zdravo':['Zdravo'],'food-pekara':['Pekara'],'food-kava':['Kava'] }[o.id]??[])]),address:p.address,description:p.description,image:'',distance:'',prepTime:`${p.preparation_minutes} min`,open:merchantOpen(p),delivery:p.delivery_available,deliveryFee:0,menu:[]}))];
 }
-export function filterMerchantOffer(rows:Restaurant[],profiles:PublicMerchant[],filters:{cuisine?:string;food?:string;dietary?:string;mode?:string;type?:string}) {
- return rows.filter(r=>{const p=profiles.find(p=>p.id===r.id&&p.profile_ready);return Object.entries(filters).every(([kind,id])=>!id||id==='all'||(kind==='mode'?(p?(id==='pickup'?p.pickup_available:p.delivery_available):id==='pickup'||r.delivery):!!p?.selections.some(o=>o.kind===(kind==='type'?'restaurant_type':kind)&&o.id===id)));});
+export function filterMerchantOffer(rows:Restaurant[],profiles:PublicMerchant[],filters:{cuisine?:string|undefined;food?:string|undefined;dietary?:string|undefined;mode?:string|undefined;type?:string|undefined}) {
+ return rows.filter(r=>{const p=profiles.find(p=>p.id===r.id&&p.profile_ready);return ['cuisine','food','dietary','mode','type'].every(kind=>{const id=filters[kind as keyof typeof filters];return!id||id==='all'||(kind==='mode'?(p?(id==='pickup'?p.pickup_available:p.delivery_available):id==='pickup'||r.delivery):!!p?.selections.some(o=>o.kind===(kind==='type'?'restaurant_type':kind)&&o.id===id));});});
+}
+
+export function merchantOrderingError(p:PublicMerchant|undefined,mode:string,subtotal:number,payment?:string,now=new Date()):string|null {
+ if(!p) return 'Restoran trenutačno ne prima narudžbe.';
+ if(!p.profile_ready) return null;
+ if(!merchantOpen(p,now)) return 'Restoran trenutačno ne prima narudžbe.';
+ if(mode==='pickup'&&!p.pickup_available || mode==='delivery'&&!p.delivery_available) return 'Odabrani način naručivanja nije dostupan.';
+ if(subtotal<p.minimum_order_cents) return `Minimalna narudžba iznosi ${(p.minimum_order_cents/100).toFixed(2)} EUR.`;
+ const id=payment==='card'?'payment-card':payment==='apple_pay'?'payment-apple':payment==='google_pay'?'payment-google':null;
+ if(id&&!p.selections.some(o=>o.kind==='payment'&&o.id===id))return 'Odabrani način plaćanja nije dostupan u restoranu.';
+ return null;
 }

@@ -1,3 +1,4 @@
+import { AdminMerchantCatalog } from "@/components/admin-merchant-catalog";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ const navItems = [
   { id: "pregled", label: "Pregled", icon: LayoutDashboard },
   { id: "restorani", label: "Restorani", icon: Store },
   { id: "isplate", label: "Isplate", icon: Wallet },
+  { id: "katalog", label: "Katalog restorana", icon: Store },
   { id: "prijave", label: "Prijave za partnerstvo", icon: Handshake },
 ] as const;
 
@@ -54,7 +56,7 @@ export function AdminPortal({ tab, restaurantId, period, onNavigate }: { tab: st
               <SheetContent side="right" className="flex w-[min(90vw,360px)] flex-col overflow-y-auto">
                 <SheetHeader className="text-left"><SheetTitle>Admin izbornik</SheetTitle><SheetDescription>Sve administratorske funkcionalnosti na jednom mjestu.</SheetDescription></SheetHeader>
                 <nav aria-label="Izbornik administratora" className="mt-6 grid gap-6">
-                  {[{ label: "Sustav", ids: ["pregled"] }, { label: "Restorani i obračuni", ids: ["restorani", "isplate"] }, { label: "Partnerstva", ids: ["prijave"] }].map((group) => <div key={group.label}>
+                  {[{ label: "Sustav", ids: ["pregled", "katalog"] }, { label: "Restorani i obračuni", ids: ["restorani", "isplate"] }, { label: "Partnerstva", ids: ["prijave"] }].map((group) => <div key={group.label}>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</p>
                     <div className="grid gap-1">{navItems.filter((item) => group.ids.includes(item.id)).map((item) => {
                       const Icon = item.icon;
@@ -73,6 +75,7 @@ export function AdminPortal({ tab, restaurantId, period, onNavigate }: { tab: st
         {activeTab === "pregled" && <AdminOverview />}
         {activeTab === "restorani" && <AdminRestaurants onNavigate={onNavigate} />}
         {activeTab === "isplate" && <AdminPayouts restaurantId={restaurantId} period={period} onNavigate={onNavigate} />}
+        {activeTab === "katalog" && <AdminMerchantCatalog />}
         {activeTab === "prijave" && <PartnerApplications />}
       </main>
       </div>

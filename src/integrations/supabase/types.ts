@@ -475,6 +475,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      public_frozen_restaurant_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+        }[]
+      }
       public_merchant_profiles: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -1,3 +1,5 @@
+import { useMerchantOffer } from "@/hooks/use-merchant-offer";
+import { useFrozenRestaurants } from "@/hooks/use-frozen-restaurants";
 import { useEffect, useState } from "react";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -49,7 +51,9 @@ export function CustomerHome() {
   const selectedAddress = savedAddress;
   const [addressOpen, setAddressOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState(false);
-  const outsideOffer = addressOutsideOffer(restaurants, city, addressOpen || editingAddress);
+  const offer = useMerchantOffer();
+  const frozen = useFrozenRestaurants();
+  const outsideOffer = addressOutsideOffer(offer.rows.filter(r=>!frozen.includes(r.id)), city, addressOpen || editingAddress);
   const demand = useQuery({
     queryKey: ["city-high-demand", city],
     enabled: !!city.trim() && !outsideOffer && !addressOpen && !editingAddress,

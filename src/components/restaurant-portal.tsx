@@ -1,3 +1,4 @@
+import { MerchantProfileEditor, useOwnedRestaurants } from "@/components/merchant-profile-editor";
 import { useState } from "react";
 import {
   BarChart3,
@@ -37,7 +38,7 @@ import { formatPrice, getRestaurant, type MenuItem } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 
 export type RestaurantTab =
-  "narudzbe" | "jelovnik" | "radno-vrijeme" | "uvid" | "isplate" | "postavke";
+  "narudzbe" | "jelovnik" | "radno-vrijeme" | "uvid" | "isplate" | "postavke" | "profil";
 
 const navItems: { id: RestaurantTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "narudzbe", label: "Narudžbe", icon: LayoutDashboard },
@@ -45,6 +46,7 @@ const navItems: { id: RestaurantTab; label: string; icon: typeof LayoutDashboard
   { id: "radno-vrijeme", label: "Radno vrijeme", icon: Clock3 },
   { id: "uvid", label: "Uvid", icon: BarChart3 },
   { id: "isplate", label: "Isplate", icon: WalletCards },
+  { id: "profil", label: "Profil restorana", icon: Store },
   { id: "postavke", label: "Postavke", icon: Settings },
 ];
 
@@ -106,6 +108,8 @@ export function RestaurantPortal({
   tab: string;
   onTabChange: (tab: RestaurantTab) => void;
 }) {
+  const owned = useOwnedRestaurants();
+  const merchantName = owned.data?.restaurants[0]?.name ?? "Restoran";
   const restaurant = getRestaurant("pizzeria-mondo")!;
   const [orders, setOrders] = useState(initialOrders);
   const [menuItems, setMenuItems] = useState(restaurant.menu);
@@ -113,10 +117,6 @@ export function RestaurantPortal({
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [paused, setPaused] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
-  const [openDays, setOpenDays] = useState(week.map(() => true));
-  const [holiday, setHoliday] = useState(false);
-  const [deliveryEnabled, setDeliveryEnabled] = useState(true);
-  const [deliveryFee, setDeliveryFee] = useState("2.50");
   const [iban, setIban] = useState("HR12 1001 0051 8600 0012 3");
   const [accountName, setAccountName] = useState("Pizzeria Mondo d.o.o.");
   const activeTab = navItems.find((item) => item.id === tab)?.id ?? "narudzbe";
@@ -216,7 +216,7 @@ export function RestaurantPortal({
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Prostor restorana
             </p>
-            <p className="mt-1 font-bold">{restaurant.name}</p>
+            <p className="mt-1 font-bold">{merchantName}</p>
           </div>
           <nav
             aria-label="Izbornik restorana"
@@ -304,14 +304,7 @@ export function RestaurantPortal({
               }
             />
           ) : null}
-          {activeTab === "radno-vrijeme" ? (
-            <HoursPanel
-              openDays={openDays}
-              setOpenDays={setOpenDays}
-              holiday={holiday}
-              setHoliday={setHoliday}
-            />
-          ) : null}
+          {activeTab === "radno-vrijeme" ? <MerchantProfileEditor /> : null}
           {activeTab === "uvid" ? (
             <InsightsPanel
               period={period.label}
@@ -331,14 +324,8 @@ export function RestaurantPortal({
               onDownload={downloadStatement}
             />
           ) : null}
-          {activeTab === "postavke" ? (
-            <SettingsPanel
-              deliveryEnabled={deliveryEnabled}
-              setDeliveryEnabled={setDeliveryEnabled}
-              deliveryFee={deliveryFee}
-              setDeliveryFee={setDeliveryFee}
-            />
-          ) : null}
+          {activeTab === "postavke" || activeTab === "profil" ? <MerchantProfileEditor /> : null}
+
         </main>
       </div>
 

@@ -64,3 +64,5 @@ export function merchantOrderingError(p:PublicMerchant|undefined,mode:string,sub
  if(id&&!p.selections.some(o=>o.kind==='payment'&&o.id===id))return 'Odabrani način plaćanja nije dostupan u restoranu.';
  return null;
 }
+
+export function merchantSlotStart(date:Date):number {return Math.floor(date.getTime()/(30*60*1000))*(30*60*1000);}

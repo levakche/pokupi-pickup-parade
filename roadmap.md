@@ -117,3 +117,4 @@
 - [ ] Admin uređivanje opcija i strukturirani profil s radnim vremenom i slikama.
 - [ ] Povezani prikaz i filtri kupčeve ponude bez promjene probnih cijena.
 - [ ] Testovi, pregled sigurnosti i mobilna/desktop provjera.
+- [ ] Uključiti ograničenje stvarnih narudžbi po terminu od 30 minuta.

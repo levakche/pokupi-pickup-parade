@@ -134,6 +134,20 @@
       "when": 1798505841694,
       "tag": "0018_merchant_private_business_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798592437036,
+      "tag": "0019_merchant_thirty_minute_capacity",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798592539143,
+      "tag": "0020_merchant_profile_access_and_validation",
+      "breakpoints": true
     }
   ]
 }

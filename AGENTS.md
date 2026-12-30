@@ -43,3 +43,6 @@ use the editor.
 - Customer orders are written only by an authenticated server function with menu-derived amounts (customers have read-only access to their own rows); demo orders are flagged and never feed restaurant or commission data.
 
 - Public forms (e.g. /partnership) submit to their own server function that validates with a shared zod schema, stores the row with server credentials (no anon table access; admins read via RLS) and then emails the project owner; guest-only pages redirect signed-in visitors client-side.
+
+- Merchant settings extend `restaurants`; central `merchant_catalog_options` and `restaurant_catalog_selections` use stable IDs. Owner-only profile writes are atomic through a checked database function, while public projections exclude business/private fields, preserving existing restaurant identities and bundled sandbox menus.
+- Restaurant branding is private Storage; public image links are signed only for saved branding on a completed, unfrozen profile, so arbitrary private files cannot be published.

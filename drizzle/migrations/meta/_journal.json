@@ -148,6 +148,13 @@
       "when": 1798592539143,
       "tag": "0020_merchant_profile_access_and_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798679004406,
+      "tag": "0021_merchant_catalog_label_sync",
+      "breakpoints": true
     }
   ]
 }

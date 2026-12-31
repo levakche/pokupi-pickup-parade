@@ -1,0 +1,7 @@
+CREATE OR REPLACE FUNCTION public.sync_merchant_catalog_labels() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+ IF NEW.name IS DISTINCT FROM OLD.name AND NEW.kind='city' THEN UPDATE public.restaurants r SET address=r.street_address||', '||NEW.name WHERE r.profile_ready AND EXISTS(SELECT 1 FROM public.restaurant_catalog_selections s WHERE s.restaurant_id=r.id AND s.option_id=NEW.id); END IF;
+ IF NEW.name IS DISTINCT FROM OLD.name AND NEW.kind='cuisine' THEN UPDATE public.restaurants r SET cuisine=(SELECT left(string_agg(c.name,', ' ORDER BY c.name),80) FROM public.restaurant_catalog_selections s JOIN public.merchant_catalog_options c ON c.id=s.option_id WHERE s.restaurant_id=r.id AND c.kind='cuisine') WHERE EXISTS(SELECT 1 FROM public.restaurant_catalog_selections s WHERE s.restaurant_id=r.id AND s.option_id=NEW.id); END IF;
+ RETURN NEW; END $$;
+CREATE TRIGGER sync_merchant_catalog_labels AFTER UPDATE OF name ON public.merchant_catalog_options FOR EACH ROW EXECUTE FUNCTION public.sync_merchant_catalog_labels();
+REVOKE ALL ON FUNCTION public.sync_merchant_catalog_labels() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.enforce_merchant_capacity() FROM PUBLIC,anon,authenticated;

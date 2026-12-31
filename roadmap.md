@@ -113,8 +113,11 @@
 - [x] Testovi stanja i provjera mobilnog/desktop prikaza te sadržaja preuzete datoteke (simulirani admin podaci, bez promjene stvarnih računa).
 
 ## Standardizirani profil restorana
-- [ ] Središnji katalog, relacije i vlasnički zaštićeno spremanje profila.
-- [ ] Admin uređivanje opcija i strukturirani profil s radnim vremenom i slikama.
-- [ ] Povezani prikaz i filtri kupčeve ponude bez promjene probnih cijena.
-- [ ] Testovi, pregled sigurnosti i mobilna/desktop provjera.
-- [ ] Uključiti ograničenje stvarnih narudžbi po terminu od 30 minuta.
+- [x] Središnji katalog, relacije i vlasnički zaštićeno spremanje profila.
+- [x] Admin uređivanje opcija i strukturirani profil s radnim vremenom i slikama.
+- [x] Povezani prikaz i filtri kupčeve ponude bez promjene probnih cijena.
+- [x] Testovi (134), pregled sigurnosti i mobilna/desktop provjera s izoliranim podacima.
+- [x] Uključiti ograničenje stvarnih narudžbi po terminu od 30 minuta.
+
+- [ ] Stvarno spremanje i učitavanje slika restoranskim računom — čeka vlasnički povezan restoran (svih pet postojećih nema vlasnički račun).
+- [ ] Provjera istodobnih stvarnih narudžbi i kapaciteta — čeka stvarnu ponudu i naplatu.

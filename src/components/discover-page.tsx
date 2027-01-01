@@ -1,6 +1,5 @@
 import { useMerchantOffer } from "@/hooks/use-merchant-offer";
 import { filterMerchantOffer } from "@/lib/merchant-profile";
-import { MerchantOfferFilters } from "@/components/merchant-offer-filters";
 import { MerchantPublicImage } from "@/components/merchant-public-image";
 import { useRef, useState } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -65,7 +64,6 @@ export function DiscoverPage() {
     </div>
     <main className="mx-auto max-w-5xl">
       <div className="sticky top-0 z-20 -mt-7 bg-background/90 px-5 py-2 backdrop-blur-xl sm:px-8"><div className="relative"><Search className="absolute left-4 top-4 size-5 text-muted-foreground" /><Input aria-label={t("Pretraži Pokupi")} placeholder={t("Pretraži Pokupi")} value={q} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, q: event.target.value }), replace: true }); }} className="h-14 rounded-full border-border bg-secondary pl-12 text-base" /></div></div>
-      <MerchantOfferFilters value={filters} onChange={next=>void navigate({search:prev=>({...prev,...next})})}/>
       {offer.error && <p role="alert" className="px-5">{t("Ponudu nije moguće učitati.")}<button onClick={()=>void offer.refetch()}>{t("Pokušaj ponovno")}</button></p>}
       {isLoading && <p role="status" className="px-5 py-4 text-sm">{t("Učitavam spremljenu adresu…")}</p>}
       {error && <p role="alert" className="px-5 py-4 text-sm text-destructive">{t("Spremljenu adresu nije moguće učitati. Pokušaj ponovno na početnoj.")}</p>}

@@ -4,7 +4,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Bike, Check, ChevronRight, Clock3, MapPin, Minus, Plus, Store } from "lucide-react";
 import { toast } from "sonner";
 
-import { CustomerHeader } from "@/components/customer-shell";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -53,7 +52,6 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
 
   return (
     <div className={cn("min-h-screen", inCart ? "pb-32" : "pb-10")}>
-      <CustomerHeader />
       <main>
         <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
           <Link

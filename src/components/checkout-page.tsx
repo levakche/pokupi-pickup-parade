@@ -11,6 +11,7 @@ import { EmptyCart, roundButtonClass, useGoBack } from "@/components/cart-page";
 import { cartActionClass } from "@/components/cart-bar";
 import { useCustomerPreferences } from "@/components/customer-preferences";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -45,6 +46,7 @@ export function CheckoutPage() {
   const [orderOpen, setOrderOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [guest, setGuest] = useState({ firstName: "", lastName: "", address: "", email: "" });
   const [paying, setPaying] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const queryClient = useQueryClient();
@@ -107,6 +109,26 @@ export function CheckoutPage() {
       {header}
       <main className="mx-auto max-w-3xl px-5">
         <h1 className="pt-6 font-display text-4xl font-bold">{t("Naplata")}</h1>
+
+        {!signedIn && (
+          <section aria-labelledby="guest-details-title" className="mt-7 border-b border-border pb-7">
+            <h2 id="guest-details-title" className="text-2xl font-bold">{language === "en" ? "Your details" : "Tvoji podaci"}</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {([
+                ["firstName", language === "en" ? "First name" : "Ime", "given-name", "text"],
+                ["lastName", language === "en" ? "Last name" : "Prezime", "family-name", "text"],
+                ["address", language === "en" ? "Address" : "Adresa", "street-address", "text"],
+                ["email", language === "en" ? "Email address" : "E-adresa", "email", "email"],
+              ] as const).map(([key, label, autocomplete, type]) => (
+                <div key={key}>
+                  <label htmlFor={`guest-${key}`} className="mb-2 block text-sm font-semibold">{label}</label>
+                  <Input id={`guest-${key}`} name={key} type={type} autoComplete={autocomplete} value={guest[key]} maxLength={key === "email" ? 254 : key === "address" ? 200 : 80} onChange={(event) => setGuest((current) => ({ ...current, [key]: event.target.value }))} className="h-12 rounded-2xl bg-card" />
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground">{language === "en" ? "Guest ordering is not available yet. These details are not sent or saved; completing an order currently requires sign-in." : "Naručivanje bez prijave još nije dostupno. Ovi podaci se ne šalju niti spremaju; za dovršetak narudžbe trenutačno je potrebna prijava."}</p>
+          </section>
+        )}
 
         <section className="mt-4 border-b border-border">
           <button type="button" aria-expanded={orderOpen} onClick={() => setOrderOpen((open) => !open)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-ring">

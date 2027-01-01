@@ -121,3 +121,8 @@
 
 - [ ] Stvarno spremanje i učitavanje slika restoranskim računom — čeka vlasnički povezan restoran (svih pet postojećih nema vlasnički račun).
 - [ ] Provjera istodobnih stvarnih narudžbi i kapaciteta — čeka stvarnu ponudu i naplatu.
+
+## Pokupi e-pošta
+- [x] Povezati pokupi.online i pripremiti šest poruka računa s pošiljateljem no-reply@pokupi.online.
+- [x] Provjeriti predloške i zaštitu slanja: svih šest renderirano, registracija i pozivnica na mobitelu/računalu; neovlašteni zahtjevi odbijeni.
+- [ ] Aktivacija i stvarna dostava — čeka potvrdu domene i objavu nove verzije.

@@ -46,3 +46,5 @@ use the editor.
 
 - Merchant settings extend `restaurants`; central `merchant_catalog_options` and `restaurant_catalog_selections` use stable IDs. Owner-only profile writes are atomic through a checked database function, while public projections exclude business/private fields, preserving existing restaurant identities and bundled sandbox menus.
 - Restaurant branding is private Storage; public image links are signed only for saved branding on a completed, unfrozen profile, so arbitrary private files cannot be published.
+
+- Auth emails use the scaffolded `/lovable/email/auth/*` routes and `createAuthEmailHandler`; keep all six actions and SDK verification intact so account emails remain deliverable.

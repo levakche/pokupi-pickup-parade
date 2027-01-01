@@ -30,6 +30,8 @@ import { Route as KategorijaCategoryRouteImport } from './routes/kategorija.$cat
 import { Route as RestoranIndexRouteImport } from './routes/restoran.index'
 import { Route as RestoranRestaurantIdRouteImport } from './routes/restoran.$restaurantId'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -134,6 +136,16 @@ const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -155,6 +167,8 @@ export interface FileRoutesByFullPath {
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -176,6 +190,8 @@ export interface FileRoutesByTo {
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran': typeof RestoranIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -200,6 +216,8 @@ export interface FileRoutesById {
   '/restoran/$restaurantId': typeof RestoranRestaurantIdRoute
   '/restoran/': typeof RestoranIndexRoute
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -223,6 +241,8 @@ export interface FileRouteTypes {
     | '/restoran/$restaurantId'
     | '/restoran/'
     | '/admin'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -244,6 +264,8 @@ export interface FileRouteTypes {
     | '/restoran/$restaurantId'
     | '/restoran'
     | '/admin'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   id:
     | '__root__'
     | '/'
@@ -267,6 +289,8 @@ export interface FileRouteTypes {
     | '/restoran/$restaurantId'
     | '/restoran/'
     | '/_authenticated/_admin/admin'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -289,6 +313,8 @@ export interface RootRouteChildren {
   KategorijaCategoryRoute: typeof KategorijaCategoryRoute
   RestoranRestaurantIdRoute: typeof RestoranRestaurantIdRoute
   RestoranIndexRoute: typeof RestoranIndexRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -440,6 +466,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -488,6 +528,8 @@ const rootRouteChildren: RootRouteChildren = {
   KategorijaCategoryRoute: KategorijaCategoryRoute,
   RestoranRestaurantIdRoute: RestoranRestaurantIdRoute,
   RestoranIndexRoute: RestoranIndexRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

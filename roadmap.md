@@ -132,3 +132,8 @@
 - [x] Provjeriti promjene u pregledniku na mobitelu i računalu: Otkrij, kategorije, profil, jelovnik i unos gosta na Naplati; 10 postojećih testova prolazi.
 - [x] Podaci gosta (ime, prezime, adresa, e-adresa) prikazuju se na Naplati; samo unos, bez slanja i trajnog spremanja.
 - [ ] Potvrda gostove narudžbe i slanje koda — postojeća naplata zahtijeva račun; ostaje zasebno povezivanje naručivanja gosta.
+
+## Instalacija Pokupi
+- [x] Naziv Pokupi, postojeći logo i početno otvaranje /auth; bez offline predmemorije.
+- [x] Provjeriti manifest, sve ikone i prijavu u pregledniku na računalu i mobitelu.
+- [ ] Stvarna instalacija na telefon — čeka objavu i provjeru na uređaju.

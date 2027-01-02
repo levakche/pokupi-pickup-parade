@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Pokupi",
+  "short_name": "Pokupi",
+  "description": "Naruči hranu iz lokalnih restorana i pokupi svoju narudžbu.",
+  "lang": "hr",
+  "start_url": "/auth",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#174C35",
+  "background_color": "#FFFFFF",
+  "icons": [
+    { "src": "/icons/pokupi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pokupi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pokupi-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

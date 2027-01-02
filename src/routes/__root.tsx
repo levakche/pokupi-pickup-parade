@@ -91,6 +91,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#174C35" },
+      { name: "application-name", content: "Pokupi" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Pokupi" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { title: "Pokupi — hrana iz lokalnih restorana" },
       {
         name: "description",
@@ -113,6 +118,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/pokupi-180.png", sizes: "180x180" },
     ],
   }),
   shellComponent: RootShell,

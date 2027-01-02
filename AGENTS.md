@@ -48,3 +48,4 @@ use the editor.
 - Restaurant branding is private Storage; public image links are signed only for saved branding on a completed, unfrozen profile, so arbitrary private files cannot be published.
 
 - Auth emails use the scaffolded `/lovable/email/auth/*` routes and `createAuthEmailHandler`; keep all six actions and SDK verification intact so account emails remain deliverable.
+- Home-screen installation uses manifest-only PWA metadata and local public icons; do not add app-shell caching or a service worker unless offline use is explicitly requested.
